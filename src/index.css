@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #060913;
+    color: #f8fafc;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #060913;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.18), transparent 65%),
+      radial-gradient(ellipse 50% 35% at 90% 25%, rgba(56, 189, 248, 0.08), transparent 60%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom sleek dark cinema scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060913;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 18px -2px rgba(37, 99, 235, 0.55), 0 0 36px -6px rgba(56, 189, 248, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 28px 0px rgba(56, 189, 248, 0.7), 0 0 48px -4px rgba(37, 99, 235, 0.5);
+  }
+}
+
+.btn-electric-glow {
+  animation: pulseGlow 3.2s ease-in-out infinite;
+}
