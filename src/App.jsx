@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { Film } from 'lucide-react'
 import { FALLBACK_METADATA, fetchMetadata } from './lib/api'
 import Navbar from './components/Navbar'
+import SearchModal from './components/SearchModal'
 import HomePage from './components/HomePage'
 import MoodRecommendationPage from './components/MoodRecommendationPage'
 import ExplorePage from './components/ExplorePage'
@@ -25,7 +25,7 @@ export default function App() {
   const [activePage, setActivePage] = useState(() => getPageFromPath(window.location.pathname))
   const [metadata, setMetadata] = useState(FALLBACK_METADATA)
   const [exploreSort, setExploreSort] = useState('latest')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
   const [selectedMovieId, setSelectedMovieId] = useState(null)
 
   const [chatOpen, setChatOpen] = useState(false)
@@ -65,20 +65,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
 
-  const handleQuickSearchSubmit = useCallback(
-    (q) => {
-      setSearchQuery(q)
-      if (q) {
-        setExploreSort('latest')
-        navigateTo('explore')
-      }
-    },
-    [navigateTo]
-  )
-
   const handleExploreWithSort = useCallback(
     (sortKey) => {
-      setSearchQuery('')
       setExploreSort(sortKey || 'latest')
       navigateTo('explore')
     },
@@ -109,8 +97,7 @@ export default function App() {
       <Navbar
         activePage={activePage}
         onNavigate={navigateTo}
-        onQuickSearchSubmit={handleQuickSearchSubmit}
-        onSelectMovie={handleOpenDetail}
+        onOpenSearch={() => setSearchOpen(true)}
       />
 
       {/* Konten 3 Halaman Terpisah */}
@@ -133,31 +120,29 @@ export default function App() {
         {activePage === 'explore' && (
           <ExplorePage
             initialSort={exploreSort}
-            searchQuery={searchQuery}
-            onClearSearch={() => setSearchQuery('')}
             onOpenDetail={handleOpenDetail}
           />
         )}
       </main>
 
-      {/* Footer Bersih Tanpa Istilah Teknis */}
-      <footer className="border-t border-white/10 bg-[#080d1a] py-7 px-4 sm:px-8">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#2563eb] to-[#38bdf8] text-white">
-              <Film className="h-3.5 w-3.5" />
-            </div>
-            <p className="font-semibold text-slate-200">
-              CineMood — Rekomendasi Film &amp; Asisten Diskusi Alur
-            </p>
-          </div>
-          <p className="text-[11px] text-slate-500">
-            5.305 film pilihan tahun 2000–2026 · Akses langsung tanpa akun
-          </p>
+      {/* Footer Super Minimalis (Teks Logo MoviMood + Copyright saja) */}
+      <footer className="border-t border-white/10 bg-[#080d1a] py-6 px-4 sm:px-8">
+        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span className="font-brand text-2xl tracking-wider leading-none text-[#3b82f6]">
+            MoviMood
+          </span>
+          <p className="text-xs text-slate-500">© 2026 MoviMood</p>
         </div>
       </footer>
 
-      {/* Modal Detail Film & 5 Film Serupa */}
+      {/* Modal Pencarian Melayang ala IDLIX */}
+      <SearchModal
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onSelectMovie={handleOpenDetail}
+      />
+
+      {/* Modal Detail Film & Film Serupa */}
       <MovieDetailModal
         tmdbId={selectedMovieId}
         onClose={handleCloseDetail}
@@ -165,7 +150,7 @@ export default function App() {
         onDiscussMovie={handleDiscussFromDetail}
       />
 
-      {/* Floating Chatbot AI Movie Buddy */}
+      {/* Floating Chatbot MoviMood Buddy */}
       <ChatbotWidget
         isOpen={chatOpen}
         onOpenChange={setChatOpen}

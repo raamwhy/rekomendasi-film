@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Star, Clock, Calendar, Info, SlidersHorizontal, Film } from 'lucide-react'
+import { Star, Clock, Calendar, Info, SlidersHorizontal } from 'lucide-react'
 import { getPosterUrl, formatGenresListId } from '../lib/api'
 
 export default function HeroBanner({ movies = [], loading = false, onOpenDetail, onGoToMood }) {
@@ -26,7 +26,6 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
       <section className="relative w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[650px] bg-[#060913] flex items-end overflow-hidden">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 pt-28 pb-16 animate-pulse">
           <div className="max-w-xl space-y-5">
-            <div className="h-6 w-36 rounded-full bg-white/10" />
             <div className="h-12 w-4/5 rounded-xl bg-white/10" />
             <div className="h-5 w-64 rounded-lg bg-white/10" />
             <div className="h-20 w-full rounded-xl bg-white/5" />
@@ -66,7 +65,7 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
       {/* Cahaya Biru Elektrik Halus */}
       <div className="pointer-events-none absolute -top-24 left-1/3 h-96 w-96 rounded-full bg-[#2563eb]/15 blur-3xl" />
 
-      {/* Poster Potret Besar & Tajam di Sisi Kanan (Desktop & Tablet) dengan Gradasi Hitam Mulus */}
+      {/* Poster Potret Besar & Tajam di Sisi Kanan dengan Gradasi Hitam Mulus */}
       {posterLarge && (
         <div className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[56%] lg:w-[48%] xl:w-[44%] flex items-center justify-end overflow-hidden">
           <div className="relative h-full w-full flex items-center justify-end md:pr-6 lg:pr-12">
@@ -80,19 +79,13 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
         </div>
       )}
 
-      {/* Lapisan Gradasi Hitam Mulus Kiri -> Kanan & Bawah -> Atas */}
+      {/* Lapisan Gradasi Hitam Mulus */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060913] via-[#060913]/90 md:via-[#060913]/80 to-transparent" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060913] via-[#060913]/35 to-[#060913]/65" />
 
       {/* Konten Utama Kiri–Tengah */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-28 sm:pt-32 pb-12 sm:pb-16">
         <div className="max-w-2xl space-y-5">
-          {/* Badge Kategori Bersih (Tanpa Sparkle) */}
-          <div className="inline-flex items-center gap-2 rounded-full bg-blue-600/20 border border-blue-500/35 px-3.5 py-1.5 text-xs font-semibold text-[#38bdf8]">
-            <Film className="h-3.5 w-3.5" />
-            <span>Film Pilihan Minggu Ini</span>
-          </div>
-
           {/* Judul Asli Besar */}
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08] drop-shadow-lg">
             {current.title}
@@ -132,7 +125,7 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
             {current.overview}
           </p>
 
-          {/* Tombol Aksi: Lihat Detail + Cari Sesuai Mood */}
+          {/* Tombol Aksi */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
@@ -152,7 +145,7 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
             </button>
           </div>
 
-          {/* Indikator Titik di Kiri Bawah (TANPA tombol panah < dan >) */}
+          {/* Indikator Titik di Kiri Bawah */}
           {featured.length > 1 && (
             <div className="flex items-center gap-2 pt-5" role="tablist" aria-label="Pilihan slide film sorotan">
               {featured.map((item, idx) => {

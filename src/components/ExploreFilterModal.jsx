@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { X, SlidersHorizontal, RotateCcw, Check } from 'lucide-react'
+import { X, Filter, RotateCcw, Check } from 'lucide-react'
 import {
   EXPLORE_SORT_OPTIONS,
   EXPLORE_GENRES,
@@ -49,25 +49,23 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Filter dan Urutkan Film"
+      aria-label="Filter"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden rounded-3xl bg-[#0b1222] border border-white/15 shadow-[0_28px_80px_-14px_rgba(0,0,0,0.95)]"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4 bg-[#0d162a]">
+        {/* Header: Judul "Filter" saja + Ikon Corong Filter */}
+        <div className="flex items-center justify-between border-b border-white/10 px-5 sm:px-6 py-4 bg-[#0d162a]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600/20 border border-blue-500/35 text-[#38bdf8]">
-              <SlidersHorizontal className="h-4 w-4" />
+              <Filter className="h-4 w-4" />
             </span>
-            <h2 className="text-base sm:text-lg font-extrabold text-white">
-              Filter &amp; Urutkan
-            </h2>
+            <h2 className="text-base sm:text-lg font-extrabold text-white">Filter</h2>
           </div>
 
           <button
@@ -80,107 +78,131 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
           </button>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-          {/* 1. Urutkan Berdasarkan */}
+        {/* Body: Semua kategori memakai Checkbox/Pill SINGLE-SELECT */}
+        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
+          {/* 1. Urutkan Berdasarkan (4 opsi single-select) */}
           <div>
-            <label className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-slate-300">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-300">
               Urutkan Berdasarkan
-            </label>
-            <div className="grid grid-cols-2 gap-2.5">
+            </p>
+            <div className="grid grid-cols-2 gap-2">
               {EXPLORE_SORT_OPTIONS.map((opt) => {
                 const active = draft.sortBy === opt.value
                 return (
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setDraft((d) => ({ ...d, sortBy: opt.value }))}
-                    className={`flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left border transition ${
+                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left border transition ${
                       active
                         ? 'bg-blue-600/20 border-[#3b82f6] text-white shadow-electric-sm'
                         : 'bg-[#111827] border-white/10 text-slate-300 hover:border-blue-500/40'
                     }`}
                   >
+                    <SingleSelectDot active={active} />
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-bold">{opt.label}</p>
-                      <p className="text-[11px] text-slate-400 truncate">{opt.desc}</p>
+                      <p className="text-xs sm:text-sm font-bold leading-tight">{opt.label}</p>
+                      <p className="text-[10.5px] text-slate-400 truncate mt-0.5">{opt.desc}</p>
                     </div>
-                    {active && <Check className="h-4 w-4 shrink-0 text-[#38bdf8]" />}
                   </button>
                 )
               })}
             </div>
           </div>
 
-          {/* 2. Genre (Semua Genre + 18 Genre Bahasa Indonesia) */}
+          {/* 2. Genre (Semua Genre + 18 Genre Bahasa Indonesia — SINGLE-SELECT) */}
           <div>
-            <label
-              htmlFor="explore-genre-select"
-              className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300"
-            >
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-300">
               Genre
-            </label>
-            <select
-              id="explore-genre-select"
-              value={draft.genre}
-              onChange={(e) => setDraft((d) => ({ ...d, genre: e.target.value }))}
-              className="w-full rounded-xl bg-[#111827] border border-white/10 px-3.5 py-2.5 text-sm text-slate-100 focus:border-[#3b82f6] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 transition"
-            >
-              {EXPLORE_GENRES.map((g) => (
-                <option key={g} value={g} className="bg-[#0a0f1d] text-slate-100">
-                  {g}
-                </option>
-              ))}
-            </select>
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {EXPLORE_GENRES.map((g) => {
+                const active = draft.genre === g
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setDraft((d) => ({ ...d, genre: g }))}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold border transition ${
+                      active
+                        ? 'bg-blue-600/20 border-[#38bdf8]/70 text-white'
+                        : 'bg-[#111827] border-white/10 text-slate-300 hover:border-blue-500/40'
+                    }`}
+                  >
+                    <SingleSelectDot active={active} />
+                    <span className="truncate">{g}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
-          {/* 3. Tahun Rilis (Semua Tahun + 2026 turun ke 2000 = 28 opsi) */}
+          {/* 3. Tahun Rilis (Semua Tahun + 2026 turun ke 2000 = 28 opsi — SINGLE-SELECT scrollable) */}
           <div>
-            <label
-              htmlFor="explore-year-select"
-              className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300"
-            >
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-300">
               Tahun Rilis
-            </label>
-            <select
-              id="explore-year-select"
-              value={draft.year}
-              onChange={(e) => setDraft((d) => ({ ...d, year: e.target.value }))}
-              className="w-full rounded-xl bg-[#111827] border border-white/10 px-3.5 py-2.5 text-sm text-slate-100 focus:border-[#3b82f6] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 transition"
-            >
-              {EXPLORE_YEARS.map((y) => (
-                <option key={y} value={y} className="bg-[#0a0f1d] text-slate-100">
-                  {y}
-                </option>
-              ))}
-            </select>
+            </p>
+            <div className="max-h-44 overflow-y-auto rounded-2xl bg-[#070c18] border border-white/10 p-2.5">
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {EXPLORE_YEARS.map((y) => {
+                  const active = draft.year === y
+                  const isAll = y === 'Semua Tahun'
+                  return (
+                    <button
+                      key={y}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setDraft((d) => ({ ...d, year: y }))}
+                      className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold border transition ${
+                        isAll ? 'col-span-3 sm:col-span-4' : ''
+                      } ${
+                        active
+                          ? 'bg-blue-600/20 border-[#38bdf8]/70 text-white'
+                          : 'bg-[#111827] border-white/10 text-slate-300 hover:border-blue-500/40'
+                      }`}
+                    >
+                      <SingleSelectDot active={active} />
+                      <span className="truncate">{y}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           </div>
 
-          {/* 4. Durasi (4 opsi persis Tabel 4) */}
+          {/* 4. Durasi (4 opsi — SINGLE-SELECT) */}
           <div>
-            <label
-              htmlFor="explore-duration-select"
-              className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300"
-            >
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-300">
               Durasi
-            </label>
-            <select
-              id="explore-duration-select"
-              value={draft.duration}
-              onChange={(e) => setDraft((d) => ({ ...d, duration: e.target.value }))}
-              className="w-full rounded-xl bg-[#111827] border border-white/10 px-3.5 py-2.5 text-sm text-slate-100 focus:border-[#3b82f6] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 transition"
-            >
-              {DURATION_OPTIONS.map((opt) => (
-                <option key={opt} value={opt} className="bg-[#0a0f1d] text-slate-100">
-                  {opt}
-                </option>
-              ))}
-            </select>
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {DURATION_OPTIONS.map((opt) => {
+                const active = draft.duration === opt
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setDraft((d) => ({ ...d, duration: opt }))}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold border transition ${
+                      active
+                        ? 'bg-blue-600/20 border-[#38bdf8]/70 text-white'
+                        : 'bg-[#111827] border-white/10 text-slate-300 hover:border-blue-500/40'
+                    }`}
+                  >
+                    <SingleSelectDot active={active} />
+                    <span className="truncate">{opt}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
 
         {/* Footer Tombol Reset, Batal, dan Terapkan */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#080e1b] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#080e1b] px-5 sm:px-6 py-4">
           <button
             type="button"
             onClick={handleReset}
@@ -209,5 +231,19 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
         </div>
       </div>
     </div>
+  )
+}
+
+function SingleSelectDot({ active }) {
+  return (
+    <span
+      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
+        active
+          ? 'bg-[#2563eb] border-[#38bdf8] text-white'
+          : 'border-slate-500 bg-transparent'
+      }`}
+    >
+      {active && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+    </span>
   )
 }

@@ -65,7 +65,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Detail Film dan Rekomendasi Film Serupa"
+      aria-label="Detail Film"
       onClick={onClose}
     >
       <div
@@ -187,17 +187,17 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                     ))}
                   </div>
 
-                  {/* Sinopsis Lengkap Bebas Spoiler */}
+                  {/* Sinopsis */}
                   <div className="rounded-2xl bg-[#111827]/90 border border-white/10 p-4 sm:p-5">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#38bdf8] mb-2">
-                      Sinopsis Lengkap
+                      Sinopsis
                     </h3>
                     <p className="text-sm sm:text-[15px] leading-relaxed text-slate-200">
                       {movie.overview || 'Sinopsis belum tersedia.'}
                     </p>
                   </div>
 
-                  {/* Tombol Diskusi Alur di AI Movie Buddy */}
+                  {/* Tombol Diskusi Alur di MoviMood Buddy */}
                   <div className="pt-1">
                     <button
                       type="button"
@@ -205,27 +205,22 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                       className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2563eb] to-[#3b82f6] hover:from-[#1d4ed8] hover:to-[#2563eb] px-5 py-3 text-sm font-bold text-white shadow-electric transition active:scale-[0.98]"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      Diskusikan Alur di AI Movie Buddy
+                      Diskusikan Alur di MoviMood Buddy
                     </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Seksi Rekomendasi Film Serupa (5 Kartu Poster, Tanpa Istilah Teknis) */}
+            {/* Seksi Film serupa lainnya */}
             <div className="border-t border-white/10 bg-[#060913]/75 p-6 sm:p-8 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/15 border border-blue-500/30 text-[#38bdf8]">
-                    <Film className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                    Rekomendasi Film Serupa
-                  </h3>
-                </div>
-                <span className="rounded-full bg-[#2563eb]/15 border border-[#3b82f6]/35 px-3 py-1 text-xs font-semibold text-[#38bdf8]">
-                  {similarMovies.length} Film Pilihan
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/15 border border-blue-500/30 text-[#38bdf8]">
+                  <Film className="h-4 w-4" />
                 </span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                  Film serupa lainnya
+                </h3>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">

@@ -1,14 +1,15 @@
-# CineMood — Rekomendasi Film & Asisten Diskusi Alur
+# MoviMood
 
 Aplikasi web frontend React.js (Vite + Tailwind CSS + Lucide React) bertema **Dark Cinema (Hitam Pekat + Biru Elektrik)** yang terhubung ke backend API produksi:
 `https://raamwhy-api-rekomendasi-film.hf.space`
 
-## Struktur 3 Halaman Utama
+## Fitur Utama
 
-- **Home:** Hero Banner penuh yang berotasi otomatis setiap 3 hari (`/api/featured`) + 3 baris film scroll horizontal (*Film Terbaik*, *Film Paling Populer*, *Film Terbaru*).
-- **Mood Recommendation:** Pencarian rekomendasi film 5 parameter (6 Mood, 2 Tujuan Nonton, 4 Durasi, Genre Adaptif Bahasa Indonesia, 5 Era Rilis) lengkap dengan peringkat Top-5 & skor kecocokan.
-- **Explore:** Grid katalog vertikal dengan tombol *Filter & Urutkan* (Urutan, 18 Genre Bahasa Indonesia, 28 opsi Tahun Rilis 2000–2026, 4 Durasi) dan tombol *Muat Lebih Banyak*.
-- **Detail Film & AI Movie Buddy:** Modal detail film bebas spoiler + 5 Film Serupa dan widget floating **AI Movie Buddy** untuk diskusi alur cerita.
+- **Home:** Hero Banner penuh dengan rotasi otomatis 3 harian (`/api/featured`) dan 3 baris film scroll horizontal (*Film Terbaik*, *Film Paling Populer*, *Film Terbaru*).
+- **Mood Recommendation:** Pencarian rekomendasi film 5 parameter (Mood Anda, Tujuan Nonton, Durasi, Genre Adaptif Bahasa Indonesia, Era Rilis) lengkap dengan hasil peringkat dan skor kecocokan.
+- **Explore:** Grid katalog responsif (3 kolom di mobile, hingga 6 kolom di desktop) dengan modal **Filter** single-select (Urutkan, 18 Genre Bahasa Indonesia, Tahun Rilis 2000–2026, Durasi) dan tombol **Muat Lebih Banyak**.
+- **Cari Film (Popup Modal):** Ikon pencarian di navbar yang membuka modal pencarian cepat lengkap dengan daftar 10 film populer teratas (`#1`–`#10`).
+- **Detail Film & MoviMood Buddy:** Modal detail film bebas spoiler, daftar *Film serupa lainnya*, serta widget floating **MoviMood Buddy** untuk diskusi alur cerita.
 
 ## Menjalankan Lokal
 

@@ -8,6 +8,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+        brand: ['"Bebas Neue"', 'Impact', 'sans-serif'],
       },
       colors: {
         cinema: {

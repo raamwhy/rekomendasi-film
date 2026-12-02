@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import {
-  SlidersHorizontal,
   Clock,
   Calendar,
   Star,
@@ -41,7 +40,6 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
   const [mood, setMood] = useState('Sedih')
   const [goal, setGoal] = useState('Change My Mood')
   const [duration, setDuration] = useState('Semua Durasi (0–1000 menit)')
-  // Simpan kode genre standar API secara internal; tampilkan label Bahasa Indonesia di UI
   const [selectedGenresApi, setSelectedGenresApi] = useState([])
   const [era, setEra] = useState('Semua Tahun (Januari 2000–Oktober 2026)')
 
@@ -64,7 +62,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
   const allowedGenresApi = scenarioInfo.allowed_genres || []
 
-  // Reset pilihan genre yang tidak lagi tersedia ketika Mood atau Tujuan berubah
+  // Reset pilihan genre yang tidak lagi tersedia saat Mood atau Tujuan berubah
   useEffect(() => {
     setSelectedGenresApi((prev) => prev.filter((g) => allowedGenresApi.includes(g)))
   }, [scenarioKey, allowedGenresApi.join(',')])
@@ -147,33 +145,28 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-8 pt-24 sm:pt-28 pb-16">
-      {/* Header Halaman */}
+      {/* Header Halaman (Tanpa badge di atas judul) */}
       <div className="mb-8 max-w-2xl">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-600/15 border border-blue-500/30 px-3.5 py-1 text-xs font-semibold text-[#38bdf8]">
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          Rekomendasi Sesuai Suasana Hati
-        </div>
-        <h1 className="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
           Temukan Film yang Pas dengan Mood Kamu
         </h1>
         <p className="mt-2 text-sm sm:text-base text-slate-400">
-          Atur suasana hati, tujuan menonton, durasi, genre pilihan, dan era rilis untuk mendapatkan 5 rekomendasi film terbaik.
+          Atur suasana hati, tujuan menonton, durasi, genre pilihan, dan era rilis untuk mendapatkan rekomendasi film terbaik.
         </p>
       </div>
 
-      {/* Layout 2 Kolom Desktop (Kiri: 5 Parameter | Kanan: Top-5 Rekomendasi) */}
+      {/* Layout 2 Kolom Desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* KOLOM KIRI: Panel 5 Parameter */}
+        {/* KOLOM KIRI: Panel Parameter (Tanpa Nomor 1.–5.) */}
         <form
           onSubmit={handleSubmit}
           className="lg:col-span-5 rounded-2xl bg-[#0d1426]/95 border border-white/10 p-5 sm:p-6 shadow-2xl space-y-5 lg:sticky lg:top-24"
         >
-          {/* Parameter 1: Mood Anda (6 Kategori) */}
+          {/* Mood Anda */}
           <div>
-            <label className="mb-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200">
-              <span>1. Mood Anda</span>
-              <span className="text-[11px] font-medium normal-case text-[#38bdf8]">6 Pilihan</span>
-            </label>
+            <div className="mb-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200">
+              <span>Mood Anda</span>
+            </div>
             <div className="grid grid-cols-3 gap-2">
               {moods.map((m) => {
                 const active = mood === m
@@ -195,12 +188,11 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
             </div>
           </div>
 
-          {/* Parameter 2: Tujuan Nonton (2 Kategori) */}
+          {/* Tujuan Nonton */}
           <div>
-            <label className="mb-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200">
-              <span>2. Tujuan Nonton</span>
-              <span className="text-[11px] font-medium normal-case text-[#38bdf8]">2 Arah</span>
-            </label>
+            <div className="mb-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200">
+              <span>Tujuan Nonton</span>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {goals.map((g) => {
                 const active = goal === g
@@ -226,50 +218,62 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                 )
               })}
             </div>
+
+            {/* Nuansa cerita: tepat di bawah Tujuan Nonton, sebelum Durasi */}
+            {scenarioInfo.focus && (
+              <p className="mt-3 text-xs leading-relaxed text-slate-300 bg-[#0a0f1d] rounded-xl px-3.5 py-2.5 border border-blue-500/20">
+                <span className="font-semibold text-[#38bdf8]">Nuansa cerita:</span> {scenarioInfo.focus}
+              </p>
+            )}
           </div>
 
-          {/* Parameter 3: Kategori Durasi (4 Opsi persis Tabel 4) */}
+          {/* Durasi (Checkbox/Card SINGLE-SELECT) */}
           <div>
-            <label
-              htmlFor="mood-duration-select"
-              className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#38bdf8]" />
-                3. Kategori Durasi
-              </span>
-              <span className="text-[11px] font-medium normal-case text-slate-400">4 Pilihan</span>
-            </label>
-            <select
-              id="mood-duration-select"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              className="w-full rounded-xl bg-[#111827] border border-white/10 px-3.5 py-2.5 text-sm text-slate-100 focus:border-[#3b82f6] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 transition"
-            >
-              {durationOptions.map((opt) => (
-                <option key={opt} value={opt} className="bg-[#0a0f1d] text-slate-100">
-                  {opt}
-                </option>
-              ))}
-            </select>
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-200">
+              <Clock className="h-3.5 w-3.5 text-[#38bdf8]" />
+              <span>Durasi</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {durationOptions.map((opt) => {
+                const active = duration === opt
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setDuration(opt)}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold border transition ${
+                      active
+                        ? 'bg-[#2563eb]/20 border-[#38bdf8]/70 text-white'
+                        : 'bg-[#111827] border-white/10 text-slate-300 hover:border-blue-500/40'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
+                        active
+                          ? 'bg-[#2563eb] border-[#38bdf8] text-white'
+                          : 'border-slate-500 bg-transparent'
+                      }`}
+                    >
+                      {active && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                    </span>
+                    <span className="leading-snug">{opt}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
-          {/* Parameter 4: Filter Genre Adaptif (4–9 Opsi Bahasa Indonesia Dinamis) */}
+          {/* Genre (MULTI-CHECKLIST Bahasa Indonesia Adaptif) */}
           <div className="rounded-xl bg-[#0a0f1d] border border-blue-500/20 p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-100">
-                4. Filter Genre Pilihan
+                Genre
               </span>
               <span className="rounded-full bg-[#2563eb]/20 border border-[#3b82f6]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#38bdf8]">
                 {allowedGenresApi.length} Genre Sesuai Mood
               </span>
             </div>
-
-            {scenarioInfo.focus && (
-              <p className="text-xs leading-relaxed text-slate-300 bg-white/[0.03] rounded-lg px-3 py-2 border border-white/5">
-                <span className="font-semibold text-[#38bdf8]">Nuansa cerita:</span> {scenarioInfo.focus}
-              </p>
-            )}
 
             <div className="grid grid-cols-2 gap-2">
               {allowedGenresApi.map((apiGenre) => {
@@ -288,7 +292,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                     }`}
                   >
                     <span
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-md border transition ${
                         checked
                           ? 'bg-[#2563eb] border-[#38bdf8] text-white'
                           : 'border-slate-500 bg-transparent'
@@ -305,7 +309,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-400">
               <span>
                 {selectedGenresApi.length === 0
-                  ? 'Opsional · biarkan kosong untuk semua genre sesuai mood'
+                  ? 'Opsional · boleh pilih lebih dari satu'
                   : `${selectedGenresApi.length} genre dipilih`}
               </span>
               {selectedGenresApi.length > 0 && (
@@ -320,30 +324,41 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
             </div>
           </div>
 
-          {/* Parameter 5: Era Rilis Film (5 Opsi persis Tabel 4) */}
+          {/* Era Rilis (Checkbox/Card SINGLE-SELECT) */}
           <div>
-            <label
-              htmlFor="mood-era-select"
-              className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-200"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-[#38bdf8]" />
-                5. Era Rilis Film
-              </span>
-              <span className="text-[11px] font-medium normal-case text-slate-400">5 Pilihan</span>
-            </label>
-            <select
-              id="mood-era-select"
-              value={era}
-              onChange={(e) => setEra(e.target.value)}
-              className="w-full rounded-xl bg-[#111827] border border-white/10 px-3.5 py-2.5 text-sm text-slate-100 focus:border-[#3b82f6] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 transition"
-            >
-              {eraOptions.map((opt) => (
-                <option key={opt} value={opt} className="bg-[#0a0f1d] text-slate-100">
-                  {opt}
-                </option>
-              ))}
-            </select>
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-200">
+              <Calendar className="h-3.5 w-3.5 text-[#38bdf8]" />
+              <span>Era Rilis</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+              {eraOptions.map((opt) => {
+                const active = era === opt
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setEra(opt)}
+                    className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold border transition ${
+                      active
+                        ? 'bg-[#2563eb]/20 border-[#38bdf8]/70 text-white'
+                        : 'bg-[#111827] border-white/10 text-slate-300 hover:border-blue-500/40'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
+                        active
+                          ? 'bg-[#2563eb] border-[#38bdf8] text-white'
+                          : 'border-slate-500 bg-transparent'
+                      }`}
+                    >
+                      {active && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                    </span>
+                    <span>{opt}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           {/* Tombol Cari Rekomendasi Film */}
@@ -366,44 +381,38 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
           </button>
         </form>
 
-        {/* KOLOM KANAN: Hasil Top-5 Rekomendasi */}
+        {/* KOLOM KANAN: Hasil Rekomendasi Film */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-2xl bg-[#0d1426]/85 border border-white/10 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold text-white">
-                  Top-5 Rekomendasi Film untuk Kamu
-                </h2>
-                {lastQueryMeta?.isInitial && !hasSearched && (
-                  <span className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">
-                    Pilihan Awal
-                  </span>
-                )}
-              </div>
-              {lastQueryMeta && (
-                <p className="mt-1 text-xs text-slate-400">
-                  Suasana:{' '}
-                  <span className="font-semibold text-[#38bdf8]">
-                    {lastQueryMeta.mood} ({GOAL_META[lastQueryMeta.goal]?.sub || lastQueryMeta.goal})
-                  </span>{' '}
-                  · {lastQueryMeta.duration} ·{' '}
-                  {lastQueryMeta.genresId.length > 0
-                    ? lastQueryMeta.genresId.join(', ')
-                    : 'Semua Genre Sesuai Mood'}
-                </p>
+          <div className="rounded-2xl bg-[#0d1426]/85 border border-white/10 px-5 py-4">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-white">
+                Rekomendasi Film untuk Kamu
+              </h2>
+              {lastQueryMeta?.isInitial && !hasSearched && (
+                <span className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                  Pilihan Awal
+                </span>
               )}
             </div>
-            <span className="rounded-xl bg-[#2563eb]/15 border border-[#3b82f6]/35 px-3 py-1.5 text-xs font-bold text-[#38bdf8]">
-              Peringkat 1–{recommendations.length || 5}
-            </span>
+            {lastQueryMeta && (
+              <p className="mt-1 text-xs text-slate-400">
+                Suasana:{' '}
+                <span className="font-semibold text-[#38bdf8]">
+                  {lastQueryMeta.mood} ({GOAL_META[lastQueryMeta.goal]?.sub || lastQueryMeta.goal})
+                </span>{' '}
+                · {lastQueryMeta.duration} ·{' '}
+                {lastQueryMeta.genresId.length > 0
+                  ? lastQueryMeta.genresId.join(', ')
+                  : 'Semua Genre Sesuai Mood'}
+              </p>
+            )}
           </div>
 
-          {/* Info Relaksasi Filter Alami */}
           {isRelaxed && !loading && (
             <div className="flex items-start gap-3 rounded-2xl bg-sky-500/10 border border-sky-400/30 px-4 py-3 text-xs text-sky-200">
               <Info className="h-4 w-4 shrink-0 text-[#38bdf8] mt-0.5" />
               <p>
-                <strong className="text-white">Filter diperluas otomatis:</strong> Kombinasi durasi dan tahun yang dipilih terlalu sempit, sehingga kami melonggarkan rentang waktu agar tetap menyajikan 5 film yang cocok dengan suasana hatimu.
+                <strong className="text-white">Filter diperluas otomatis:</strong> Kombinasi durasi dan tahun yang dipilih terlalu sempit, sehingga kami melonggarkan rentang waktu agar tetap menyajikan film yang cocok dengan suasana hatimu.
               </p>
             </div>
           )}
@@ -430,7 +439,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                     <div className="h-5 w-2/3 rounded bg-white/10" />
                     <div className="h-3.5 w-1/2 rounded bg-white/5" />
                     <div className="h-12 w-full rounded bg-white/5" />
-                    <div className="h-8 w-36 rounded-lg bg-blue-600/20" />
+                    <div className="h-8 w-24 rounded-lg bg-blue-600/20" />
                   </div>
                 </div>
               ))}
@@ -516,10 +525,10 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                         <button
                           type="button"
                           onClick={() => onOpenDetail(movie.tmdb_id)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb]/15 hover:bg-[#2563eb] border border-[#3b82f6]/40 hover:border-[#3b82f6] px-3.5 py-2 text-xs font-bold text-[#38bdf8] hover:text-white transition"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb]/15 hover:bg-[#2563eb] border border-[#3b82f6]/40 hover:border-[#3b82f6] px-4 py-2 text-xs font-bold text-[#38bdf8] hover:text-white transition"
                         >
                           <Info className="h-3.5 w-3.5" />
-                          Detail &amp; Film Serupa
+                          Detail
                         </button>
 
                         {movie.filter_relaxed && (

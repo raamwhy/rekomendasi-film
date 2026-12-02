@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { SlidersHorizontal, Star, Loader2, X, Film } from 'lucide-react'
+import { Filter, Star, Loader2, X, Film } from 'lucide-react'
 import { fetchMovies, EXPLORE_SORT_OPTIONS } from '../lib/api'
 import MoviePoster from './MoviePoster'
 import ExploreFilterModal, { DEFAULT_EXPLORE_FILTERS } from './ExploreFilterModal'
@@ -8,8 +8,6 @@ const BATCH_SIZE = 24
 
 export default function ExplorePage({
   initialSort = 'latest',
-  searchQuery = '',
-  onClearSearch,
   onOpenDetail,
 }) {
   const [filters, setFilters] = useState({
@@ -30,7 +28,6 @@ export default function ExplorePage({
     }))
   }, [initialSort])
 
-  // Muat batch awal setiap kali filter atau query pencarian dari navbar berubah
   useEffect(() => {
     let active = true
     async function loadFirstBatch() {
@@ -40,7 +37,6 @@ export default function ExplorePage({
         const res = await fetchMovies({
           limit: BATCH_SIZE,
           offset: 0,
-          search: searchQuery,
           sort_by: filters.sortBy,
           genre: filters.genre,
           year: filters.year,
@@ -64,7 +60,7 @@ export default function ExplorePage({
     return () => {
       active = false
     }
-  }, [filters, searchQuery])
+  }, [filters])
 
   const handleLoadMore = useCallback(async () => {
     if (loadingMore || movies.length >= total) return
@@ -73,7 +69,6 @@ export default function ExplorePage({
       const res = await fetchMovies({
         limit: BATCH_SIZE,
         offset: movies.length,
-        search: searchQuery,
         sort_by: filters.sortBy,
         genre: filters.genre,
         year: filters.year,
@@ -87,11 +82,11 @@ export default function ExplorePage({
       })
       if (typeof res.total === 'number') setTotal(res.total)
     } catch (err) {
-      setError(err.message || 'Gagal memuat batch film berikutnya.')
+      setError(err.message || 'Gagal memuat film berikutnya.')
     } finally {
       setLoadingMore(false)
     }
-  }, [loadingMore, movies.length, total, searchQuery, filters])
+  }, [loadingMore, movies.length, total, filters])
 
   const activeSortLabel =
     EXPLORE_SORT_OPTIONS.find((s) => s.value === filters.sortBy)?.label || 'Latest'
@@ -104,26 +99,19 @@ export default function ExplorePage({
   const hasMore = movies.length < total
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-8 pt-24 sm:pt-28 pb-16">
-      {/* Header Halaman Explore ala IDLIX: Kiri Judul, Kanan 1 Tombol Filter (TANPA kotak search) */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Explore
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-400">
-            {loading
-              ? 'Memuat katalog film...'
-              : `${total.toLocaleString('id-ID')} film ditemukan`}
-          </p>
-        </div>
+    <div className="mx-auto max-w-7xl px-3 sm:px-8 pt-24 sm:pt-28 pb-16">
+      {/* Header Halaman Explore: Kiri Judul, Kanan 1 Tombol Filter (ikon corong Filter) */}
+      <div className="mb-6 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Explore
+        </h1>
 
         <button
           type="button"
           onClick={() => setFilterModalOpen(true)}
-          className="inline-flex items-center gap-2.5 rounded-xl bg-[#111827] hover:bg-[#16213a] border border-blue-500/35 hover:border-[#38bdf8] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-electric-sm transition"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#111827] hover:bg-[#16213a] border border-blue-500/35 hover:border-[#38bdf8] px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-electric-sm transition"
         >
-          <SlidersHorizontal className="h-4 w-4 text-[#38bdf8]" />
+          <Filter className="h-4 w-4 text-[#38bdf8]" />
           <span>Filter · {activeSortLabel}</span>
           {activeFilterCount > 0 && (
             <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#2563eb] px-1.5 text-[11px] font-extrabold text-white">
@@ -133,23 +121,9 @@ export default function ExplorePage({
         </button>
       </div>
 
-      {/* Ringkasan Filter Aktif / Hasil Pencarian dari Navbar */}
-      {(searchQuery || activeFilterCount > 0) && (
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          {searchQuery && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/20 border border-blue-500/40 px-3 py-1 text-xs font-semibold text-[#38bdf8]">
-              Pencarian: &ldquo;{searchQuery}&rdquo;
-              <button
-                type="button"
-                onClick={onClearSearch}
-                aria-label="Hapus pencarian"
-                className="hover:text-white"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </span>
-          )}
-
+      {/* Ringkasan Filter Aktif */}
+      {activeFilterCount > 0 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2">
           {filters.genre !== 'Semua Genre' && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-xs font-medium text-slate-200">
               Genre: {filters.genre}
@@ -194,26 +168,24 @@ export default function ExplorePage({
             </span>
           )}
 
-          {activeFilterCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setFilters({ ...DEFAULT_EXPLORE_FILTERS })}
-              className="text-xs font-semibold text-[#38bdf8] hover:underline ml-1"
-            >
-              Reset semua filter
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setFilters({ ...DEFAULT_EXPLORE_FILTERS })}
+            className="text-xs font-semibold text-[#38bdf8] hover:underline ml-1"
+          >
+            Reset filter
+          </button>
         </div>
       )}
 
-      {/* Grid Poster Vertikal Langsung ke Bawah */}
+      {/* Grid Poster Vertikal: 3 Kolom di Mobile (HP), 4–6 Kolom di Tablet/Desktop */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-4 md:grid-cols-5 lg:grid-cols-6">
           {Array.from({ length: 18 }).map((_, i) => (
-            <div key={i} className="space-y-2.5 animate-pulse">
+            <div key={i} className="space-y-2 animate-pulse">
               <div className="aspect-[2/3] w-full rounded-xl bg-white/10" />
               <div className="h-3.5 w-4/5 rounded bg-white/10" />
-              <div className="h-3 w-1/3 rounded bg-white/5" />
+              <div className="h-2.5 w-1/2 rounded bg-white/5" />
             </div>
           ))}
         </div>
@@ -232,10 +204,7 @@ export default function ExplorePage({
           </p>
           <button
             type="button"
-            onClick={() => {
-              setFilters({ ...DEFAULT_EXPLORE_FILTERS })
-              onClearSearch?.()
-            }}
+            onClick={() => setFilters({ ...DEFAULT_EXPLORE_FILTERS })}
             className="mt-2 inline-flex items-center rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] px-4 py-2 text-xs font-bold text-white transition"
           >
             Tampilkan Semua Film
@@ -243,34 +212,34 @@ export default function ExplorePage({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-4 md:grid-cols-5 lg:grid-cols-6">
             {movies.map((movie) => (
               <button
                 key={movie.tmdb_id}
                 type="button"
                 onClick={() => onOpenDetail(movie.tmdb_id)}
-                className="group text-left focus:outline-none"
+                className="group text-left focus:outline-none min-w-0"
               >
-                <div className="relative overflow-hidden rounded-xl border border-white/10 group-hover:border-[#3b82f6]/70 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-electric-sm">
+                <div className="relative overflow-hidden rounded-lg sm:rounded-xl border border-white/10 group-hover:border-[#3b82f6]/70 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-electric-sm">
                   <MoviePoster
                     posterPath={movie.poster_path}
                     title={movie.title}
                     releaseYear={movie.release_year}
-                    className="rounded-xl"
+                    className="rounded-lg sm:rounded-xl"
                     imgClassName="group-hover:scale-105"
                   />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/80 backdrop-blur-md border border-white/10 px-2 py-0.5 text-[11px] font-bold text-amber-300">
-                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                  <span className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 inline-flex items-center gap-0.5 sm:gap-1 rounded-md bg-black/80 backdrop-blur-md border border-white/10 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-amber-300">
+                    <Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-amber-400 text-amber-400" />
                     {Number(movie.vote_average || 0).toFixed(1)}
                   </span>
                 </div>
 
-                <div className="mt-2.5 px-0.5">
-                  <h3 className="truncate text-xs sm:text-sm font-bold text-slate-100 group-hover:text-[#38bdf8] transition">
+                <div className="mt-2 px-0.5">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-[#38bdf8] transition line-clamp-1">
                     {movie.title}
                   </h3>
-                  <div className="mt-0.5 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="mt-0.5 flex items-center justify-between text-[10px] sm:text-xs text-slate-400">
                     <span>{movie.release_year}</span>
                     <span>{movie.runtime} mnt</span>
                   </div>
@@ -279,13 +248,9 @@ export default function ExplorePage({
             ))}
           </div>
 
-          {/* Tombol Muat Lebih Banyak (Load More) */}
-          <div className="mt-10 flex flex-col items-center gap-3">
-            <p className="text-xs text-slate-400">
-              Menampilkan <strong className="text-slate-200">{movies.length.toLocaleString('id-ID')}</strong> dari{' '}
-              <strong className="text-slate-200">{total.toLocaleString('id-ID')}</strong> film
-            </p>
-            {hasMore && (
+          {/* Tombol Muat Lebih Banyak saja (tanpa teks jumlah film) */}
+          {hasMore && (
+            <div className="mt-10 flex justify-center">
               <button
                 type="button"
                 onClick={handleLoadMore}
@@ -301,12 +266,12 @@ export default function ExplorePage({
                   'Muat Lebih Banyak'
                 )}
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
 
-      {/* Modal Popup Filter & Urutkan */}
+      {/* Modal Popup Filter */}
       <ExploreFilterModal
         isOpen={filterModalOpen}
         initialFilters={filters}

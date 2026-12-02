@@ -20,21 +20,23 @@ function generateSessionId() {
 // Bersihkan label sumber teknis backend agar tampilan pengguna tetap alami & rapi
 function formatFriendlyModelLabel(rawSource) {
   const s = String(rawSource || '').trim()
-  if (!s) return 'AI Movie Buddy'
+  if (!s) return 'MoviMood Buddy'
   const low = s.toLowerCase()
   if (low.includes('guardrail')) return 'Batas Topik Diskusi'
   if (low.includes('dst')) return 'Asisten Diskusi Film'
   if (low.includes('offline') || low.includes('lapis 6')) return 'Arsip Ringkasan Lokal'
-  return s
-    .replace(/\s*\[Response Cache\]/gi, '')
-    .replace(/\s*\([^)]*\)\s*$/g, '')
-    .trim() || 'AI Movie Buddy'
+  return (
+    s
+      .replace(/\s*\[Response Cache\]/gi, '')
+      .replace(/\s*\([^)]*\)\s*$/g, '')
+      .trim() || 'MoviMood Buddy'
+  )
 }
 
 const INITIAL_BOT_MESSAGE = {
   id: 'welcome',
   role: 'ai',
-  text: 'Halo! Aku **AI Movie Buddy**. Mau bahas alur cerita, sinopsis, tokoh, atau penjelasan ending film apa nih?',
+  text: 'Halo! Aku **MoviMood Buddy**. Mau bahas alur cerita, sinopsis, tokoh, atau penjelasan ending film apa nih?',
   source: 'Asisten Diskusi Film',
 }
 
@@ -189,7 +191,7 @@ export default function ChatbotWidget({
               </div>
               <div className="min-w-0">
                 <h3 className="truncate text-sm font-extrabold text-white">
-                  AI Movie Buddy
+                  MoviMood Buddy
                 </h3>
                 <p className="truncate text-[11px] font-medium text-[#38bdf8]">
                   Asisten Diskusi Film
@@ -211,7 +213,7 @@ export default function ChatbotWidget({
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                aria-label="Tutup AI Movie Buddy"
+                aria-label="Tutup MoviMood Buddy"
                 className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.07] hover:bg-white/[0.15] border border-white/10 text-slate-300 hover:text-white transition"
               >
                 <X className="h-4 w-4" />
@@ -329,11 +331,11 @@ export default function ChatbotWidget({
         </div>
       )}
 
-      {/* Tombol Floating Pojok Kanan Bawah (Tanpa Ikon Sparkle) */}
+      {/* Tombol Floating Pojok Kanan Bawah */}
       <button
         type="button"
         onClick={() => onOpenChange(!isOpen)}
-        aria-label={isOpen ? 'Tutup AI Movie Buddy' : 'Buka AI Movie Buddy'}
+        aria-label={isOpen ? 'Tutup MoviMood Buddy' : 'Buka MoviMood Buddy'}
         className={`group flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#3b82f6] hover:from-[#1d4ed8] hover:to-[#2563eb] border border-[#38bdf8]/50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-extrabold text-white transition active:scale-95 ${
           isOpen ? 'shadow-electric-sm' : 'btn-electric-glow'
         }`}
@@ -346,7 +348,7 @@ export default function ChatbotWidget({
         ) : (
           <>
             <MessageCircle className="h-4 w-4" />
-            <span>AI Movie Buddy</span>
+            <span>MoviMood Buddy</span>
           </>
         )}
       </button>
