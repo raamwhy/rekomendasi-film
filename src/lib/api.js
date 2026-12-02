@@ -2,9 +2,6 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'https://raamwhy-api-rekomendasi-film.hf.space'
 ).replace(/\/+$/, '')
 
-export const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w500'
-export const TMDB_BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780'
-
 export function getPosterUrl(posterPath, size = 'w500') {
   if (!posterPath || typeof posterPath !== 'string') return null
   const clean = posterPath.trim()
@@ -13,7 +10,88 @@ export function getPosterUrl(posterPath, size = 'w500') {
   return `https://image.tmdb.org/t/p/${size}${clean.startsWith('/') ? clean : `/${clean}`}`
 }
 
-// Fallback metadata persis Tabel 3 & Tabel 4 Draft Skripsi agar UI langsung responsif saat memuat /api/metadata
+// Pemetaan nama genre standar API -> Bahasa Indonesia untuk UI (100% sinkron dengan korpus CSV)
+export const GENRE_EN_TO_ID = {
+  Action: 'Aksi',
+  Adventure: 'Petualangan',
+  Animation: 'Animasi',
+  Comedy: 'Komedi',
+  Crime: 'Kejahatan',
+  Documentary: 'Dokumenter',
+  Drama: 'Drama',
+  Family: 'Keluarga',
+  Fantasy: 'Fantasi',
+  History: 'Sejarah',
+  Horror: 'Kengerian',
+  Music: 'Musik',
+  Mystery: 'Misteri',
+  Romance: 'Percintaan',
+  'Science Fiction': 'Cerita Fiksi',
+  Thriller: 'Cerita Seru',
+  War: 'Perang',
+  Western: 'Barat',
+  'TV Movie': 'Film TV',
+}
+
+export function translateGenreToId(genreName) {
+  if (!genreName) return ''
+  const trimmed = String(genreName).trim()
+  return GENRE_EN_TO_ID[trimmed] || trimmed
+}
+
+export function formatGenresListId(genresStr) {
+  return String(genresStr || '')
+    .split(',')
+    .map((g) => translateGenreToId(g.trim()))
+    .filter(Boolean)
+}
+
+// 18 genre Bahasa Indonesia persis kolom genres CSV untuk modal Filter Explore
+export const EXPLORE_GENRES = [
+  'Semua Genre',
+  'Aksi',
+  'Animasi',
+  'Barat',
+  'Cerita Fiksi',
+  'Cerita Seru',
+  'Dokumenter',
+  'Drama',
+  'Fantasi',
+  'Film TV',
+  'Kejahatan',
+  'Keluarga',
+  'Kengerian',
+  'Komedi',
+  'Misteri',
+  'Musik',
+  'Percintaan',
+  'Petualangan',
+  'Sejarah',
+]
+
+// 28 opsi tahun rilis: Semua Tahun + 2026 turun ke 2000
+export const EXPLORE_YEARS = [
+  'Semua Tahun',
+  ...Array.from({ length: 27 }, (_, i) => String(2026 - i)),
+]
+
+// 4 opsi durasi persis Tabel 4
+export const DURATION_OPTIONS = [
+  'Semua Durasi (0–1000 menit)',
+  'Singkat (< 90 menit)',
+  'Standar (90–120 menit)',
+  'Panjang (> 120 menit)',
+]
+
+// 4 opsi pengurutan Explore
+export const EXPLORE_SORT_OPTIONS = [
+  { value: 'latest', label: 'Latest', desc: 'Urutan katalog standar' },
+  { value: 'newest', label: 'Terbaru', desc: 'Tanggal rilis paling baru' },
+  { value: 'popular', label: 'Populer', desc: 'Jumlah suara terbanyak' },
+  { value: 'top_rated', label: 'Rating Tertinggi', desc: 'Penilaian tertinggi' },
+]
+
+// Fallback metadata persis Tabel 3 & Tabel 4 agar UI langsung responsif saat memuat /api/metadata
 export const FALLBACK_METADATA = {
   total_movies: 5305,
   mood_categories: ['Bosan', 'Stres', 'Sedih', 'Senang', 'Tegang', 'Lelah'],
@@ -110,22 +188,38 @@ async function apiRequest(path, options = {}) {
   return res.json()
 }
 
-export function fetchHealth() {
-  return apiRequest('/api/health')
-}
-
 export function fetchMetadata() {
   return apiRequest('/api/metadata')
 }
 
-export function fetchMovies({ limit = 24, offset = 0, search = '' } = {}) {
+export async function fetchFeaturedMovies(limit = 6) {
+  try {
+    return await apiRequest(`/api/featured?limit=${limit}`)
+  } catch {
+    // Fallback aman bila backend belum selesai restart/update di HF Space
+    const fallback = await fetchMovies({ limit, offset: 0, sort_by: 'popular' })
+    return { movies: fallback.movies || [], count: (fallback.movies || []).length }
+  }
+}
+
+export function fetchMovies({
+  limit = 24,
+  offset = 0,
+  search = '',
+  sort_by = 'latest',
+  genre = '',
+  year = '',
+  duration = '',
+} = {}) {
   const params = new URLSearchParams({
     limit: String(limit),
     offset: String(offset),
   })
-  if (search && search.trim()) {
-    params.set('search', search.trim())
-  }
+  if (search && search.trim()) params.set('search', search.trim())
+  if (sort_by && sort_by !== 'latest') params.set('sort_by', sort_by)
+  if (genre && genre !== 'Semua Genre') params.set('genre', genre)
+  if (year && year !== 'Semua Tahun') params.set('year', String(year))
+  if (duration && duration !== 'Semua Durasi (0–1000 menit)') params.set('duration', duration)
   return apiRequest(`/api/movies?${params.toString()}`)
 }
 
@@ -152,10 +246,6 @@ export function fetchRecommendations({
       top_k,
     }),
   })
-}
-
-export function fetchSimilarMovies(tmdbId, topK = 5) {
-  return apiRequest(`/api/similar/${tmdbId}?top_k=${topK}`)
 }
 
 export function sendChatMessage({ message, session_id, active_movie = null }) {

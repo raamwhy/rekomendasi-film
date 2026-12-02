@@ -1,55 +1,89 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { Film, ShieldCheck, Cpu } from 'lucide-react'
-import {
-  FALLBACK_METADATA,
-  fetchMetadata,
-  fetchMovies,
-} from './lib/api'
+import { Film } from 'lucide-react'
+import { FALLBACK_METADATA, fetchMetadata } from './lib/api'
 import Navbar from './components/Navbar'
-import HeroBanner from './components/HeroBanner'
-import RecommendationSection from './components/RecommendationSection'
-import CatalogSection from './components/CatalogSection'
+import HomePage from './components/HomePage'
+import MoodRecommendationPage from './components/MoodRecommendationPage'
+import ExplorePage from './components/ExplorePage'
 import MovieDetailModal from './components/MovieDetailModal'
 import ChatbotWidget from './components/ChatbotWidget'
 
+function getPageFromPath(pathname) {
+  const clean = String(pathname || '/').replace(/\/+$/, '').toLowerCase()
+  if (clean === '/mood' || clean === '/mood-recommendation') return 'mood'
+  if (clean === '/explore') return 'explore'
+  return 'home'
+}
+
+function getPathFromPage(page) {
+  if (page === 'mood') return '/mood'
+  if (page === 'explore') return '/explore'
+  return '/'
+}
+
 export default function App() {
+  const [activePage, setActivePage] = useState(() => getPageFromPath(window.location.pathname))
   const [metadata, setMetadata] = useState(FALLBACK_METADATA)
-  const [heroMovies, setHeroMovies] = useState([])
-  const [heroLoading, setHeroLoading] = useState(true)
-  const [catalogSearch, setCatalogSearch] = useState('')
+  const [exploreSort, setExploreSort] = useState('latest')
+  const [searchQuery, setSearchQuery] = useState('')
   const [selectedMovieId, setSelectedMovieId] = useState(null)
 
   const [chatOpen, setChatOpen] = useState(false)
   const [pendingMovieToDiscuss, setPendingMovieToDiscuss] = useState(null)
 
+  // Muat metadata parameter Mood & Tujuan dari API
   useEffect(() => {
     let active = true
-
-    async function bootstrap() {
-      try {
-        const [metaRes, moviesRes] = await Promise.all([
-          fetchMetadata().catch(() => null),
-          fetchMovies({ limit: 12, offset: 0 }).catch(() => null),
-        ])
-        if (!active) return
-        if (metaRes && metaRes.mood_goal_mapping) {
-          setMetadata(metaRes)
+    fetchMetadata()
+      .then((res) => {
+        if (active && res && res.mood_goal_mapping) {
+          setMetadata(res)
         }
-        if (moviesRes && Array.isArray(moviesRes.movies)) {
-          // Pilih film dengan poster valid & rating tinggi untuk Hero Banner
-          const withPoster = moviesRes.movies.filter((m) => m.poster_path)
-          setHeroMovies(withPoster.length >= 3 ? withPoster : moviesRes.movies)
-        }
-      } finally {
-        if (active) setHeroLoading(false)
-      }
-    }
-
-    bootstrap()
+      })
+      .catch(() => {})
     return () => {
       active = false
     }
   }, [])
+
+  // Sinkronkan tombol Back/Forward browser
+  useEffect(() => {
+    const onPopState = () => {
+      setActivePage(getPageFromPath(window.location.pathname))
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const navigateTo = useCallback((page) => {
+    setActivePage(page)
+    const nextPath = getPathFromPage(page)
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath)
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [])
+
+  const handleQuickSearchSubmit = useCallback(
+    (q) => {
+      setSearchQuery(q)
+      if (q) {
+        setExploreSort('latest')
+        navigateTo('explore')
+      }
+    },
+    [navigateTo]
+  )
+
+  const handleExploreWithSort = useCallback(
+    (sortKey) => {
+      setSearchQuery('')
+      setExploreSort(sortKey || 'latest')
+      navigateTo('explore')
+    },
+    [navigateTo]
+  )
 
   const handleOpenDetail = useCallback((tmdbId) => {
     setSelectedMovieId(tmdbId)
@@ -70,67 +104,60 @@ export default function App() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#060913] text-[#f8fafc] flex flex-col">
-      {/* Floating Translucent Pill Navbar (Tanpa Login/Account/TV/Games/Toggle Tema) */}
+    <div className="min-h-screen bg-[#060913] text-[#f8fafc] flex flex-col pb-16 md:pb-0">
+      {/* Navbar Desktop & Mobile */}
       <Navbar
-        totalMovies={metadata.total_movies || 5305}
-        onQuickSearchSubmit={setCatalogSearch}
+        activePage={activePage}
+        onNavigate={navigateTo}
+        onQuickSearchSubmit={handleQuickSearchSubmit}
         onSelectMovie={handleOpenDetail}
       />
 
-      {/* Main Content */}
+      {/* Konten 3 Halaman Terpisah */}
       <main className="flex-1">
-        {/* 1. Hero Banner Sinematik */}
-        <HeroBanner
-          movies={heroMovies}
-          loading={heroLoading}
-          onOpenDetail={handleOpenDetail}
-        />
+        {activePage === 'home' && (
+          <HomePage
+            onOpenDetail={handleOpenDetail}
+            onGoToMood={() => navigateTo('mood')}
+            onExploreWithSort={handleExploreWithSort}
+          />
+        )}
 
-        {/* 2. Pencarian Rekomendasi Kontekstual 5 Parameter (Gambar 6 — F2 & F3) */}
-        <RecommendationSection
-          metadata={metadata}
-          onOpenDetail={handleOpenDetail}
-        />
+        {activePage === 'mood' && (
+          <MoodRecommendationPage
+            metadata={metadata}
+            onOpenDetail={handleOpenDetail}
+          />
+        )}
 
-        {/* 3. Dashboard Eksplorasi Katalog 5.305 Film (F1) */}
-        <CatalogSection
-          externalSearch={catalogSearch}
-          onOpenDetail={handleOpenDetail}
-        />
+        {activePage === 'explore' && (
+          <ExplorePage
+            initialSort={exploreSort}
+            searchQuery={searchQuery}
+            onClearSearch={() => setSearchQuery('')}
+            onOpenDetail={handleOpenDetail}
+          />
+        )}
       </main>
 
-      {/* Footer Ringkas */}
-      <footer className="mt-10 border-t border-white/10 bg-[#0a0f1d]/80 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      {/* Footer Bersih Tanpa Istilah Teknis */}
+      <footer className="border-t border-white/10 bg-[#080d1a] py-7 px-4 sm:px-8">
+        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#2563eb] to-[#38bdf8] text-white">
               <Film className="h-3.5 w-3.5" />
             </div>
-            <div>
-              <p className="font-bold text-slate-200">
-                CineMood AI — Sistem Rekomendasi Film CBF Kontekstual &amp; Asisten Diskusi Alur RAG
-              </p>
-              <p className="text-[11px] text-slate-500">
-                5.305 Film Terkurasi (Januari 2000–Oktober 2026) · TMDB &amp; Wikipedia via Wikidata
-              </p>
-            </div>
+            <p className="font-semibold text-slate-200">
+              CineMood — Rekomendasi Film &amp; Asisten Diskusi Alur
+            </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/10 px-2.5 py-1 text-slate-300">
-              <Cpu className="h-3 w-3 text-[#38bdf8]" />
-              Sentence-BERT 384-d &amp; FAISS
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/10 px-2.5 py-1 text-slate-300">
-              <ShieldCheck className="h-3 w-3 text-[#38bdf8]" />
-              4 Guardrails · DRP 5 Model
-            </span>
-          </div>
+          <p className="text-[11px] text-slate-500">
+            5.305 film pilihan tahun 2000–2026 · Akses langsung tanpa akun
+          </p>
         </div>
       </footer>
 
-      {/* Modal Detail Film & 5 Film Serupa (Gambar 7 — F4) */}
+      {/* Modal Detail Film & 5 Film Serupa */}
       <MovieDetailModal
         tmdbId={selectedMovieId}
         onClose={handleCloseDetail}
@@ -138,7 +165,7 @@ export default function App() {
         onDiscussMovie={handleDiscussFromDetail}
       />
 
-      {/* Floating Widget Chatbot AI Movie Buddy (Gambar 8 — F5 & F6) */}
+      {/* Floating Chatbot AI Movie Buddy */}
       <ChatbotWidget
         isOpen={chatOpen}
         onOpenChange={setChatOpen}

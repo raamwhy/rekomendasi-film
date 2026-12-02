@@ -1,33 +1,44 @@
 import React, { useState, useEffect, useRef } from 'react'
 import {
-  MessageSquareText,
+  MessageCircle,
   X,
   RotateCcw,
   Send,
-  Lock,
-  Sparkles,
+  Film,
   Bot,
-  Cpu,
-  ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react'
 import { sendChatMessage, resetChatSession } from '../lib/api'
 
-function generateStatelessSessionId() {
+function generateSessionId() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
   }
   return `sess-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
+// Bersihkan label sumber teknis backend agar tampilan pengguna tetap alami & rapi
+function formatFriendlyModelLabel(rawSource) {
+  const s = String(rawSource || '').trim()
+  if (!s) return 'AI Movie Buddy'
+  const low = s.toLowerCase()
+  if (low.includes('guardrail')) return 'Batas Topik Diskusi'
+  if (low.includes('dst')) return 'Asisten Diskusi Film'
+  if (low.includes('offline') || low.includes('lapis 6')) return 'Arsip Ringkasan Lokal'
+  return s
+    .replace(/\s*\[Response Cache\]/gi, '')
+    .replace(/\s*\([^)]*\)\s*$/g, '')
+    .trim() || 'AI Movie Buddy'
+}
+
 const INITIAL_BOT_MESSAGE = {
   id: 'welcome',
   role: 'ai',
-  text: 'Halo! Aku **AI Movie Buddy**. Mau bahas alur cerita, sinopsis, nasib tokoh, atau penjelasan ending film apa nih dari korpus 5.305 film kita?',
-  source: 'AI Movie Buddy (RAG DRP 5 Model)',
-  fromCache: false,
+  text: 'Halo! Aku **AI Movie Buddy**. Mau bahas alur cerita, sinopsis, tokoh, atau penjelasan ending film apa nih?',
+  source: 'Asisten Diskusi Film',
 }
 
-// Renderer aman untuk **bold**, *italic*, dan baris baru tanpa dangerouslySetInnerHTML
+// Renderer aman untuk **tebal**, *miring*, dan baris baru tanpa dangerouslySetInnerHTML
 function renderFormattedText(text) {
   const lines = String(text || '').split('\n')
   return lines.map((line, lineIdx) => {
@@ -57,11 +68,17 @@ function renderFormattedText(text) {
   })
 }
 
-export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDiscuss, onClearPendingMovie }) {
-  // Sesi 100% stateless di memori React (otomatis terhapus saat reload, TANPA localStorage)
-  const [sessionId] = useState(() => generateStatelessSessionId())
+export default function ChatbotWidget({
+  isOpen,
+  onOpenChange,
+  pendingMovieToDiscuss,
+  onClearPendingMovie,
+}) {
+  // ID sesi acak di memori React (otomatis terhapus saat reload halaman, tanpa penyimpanan browser)
+  const [sessionId] = useState(() => generateSessionId())
   const [messages, setMessages] = useState([INITIAL_BOT_MESSAGE])
-  const [activeMovie, setActiveMovie] = useState(null)
+  const [activeMovieInternal, setActiveMovieInternal] = useState(null)
+  const [activeMovieDisplay, setActiveMovieDisplay] = useState(null)
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [resetting, setResetting] = useState(false)
@@ -80,7 +97,6 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
     }
   }, [isOpen])
 
-  // Jika dibuka dari tombol "Diskusikan Alur di AI Movie Buddy" di Detail Film
   useEffect(() => {
     if (!pendingMovieToDiscuss || !isOpen) return
     const movieTitle = pendingMovieToDiscuss
@@ -92,12 +108,10 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
     const trimmed = rawText.trim()
     if (!trimmed || sending) return
 
-    const userMsgObj = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      text: trimmed,
-    }
-    setMessages((prev) => [...prev, userMsgObj])
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${Date.now()}`, role: 'user', text: trimmed },
+    ])
     setInput('')
     setSending(true)
 
@@ -105,20 +119,19 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
       const res = await sendChatMessage({
         message: trimmed,
         session_id: sessionId,
-        active_movie: activeMovie,
+        active_movie: activeMovieInternal,
       })
       if (res.active_movie !== undefined) {
-        setActiveMovie(res.active_movie || null)
+        setActiveMovieInternal(res.active_movie || null)
+        setActiveMovieDisplay(res.active_movie_display || res.active_movie || null)
       }
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'ai',
-          text: res.reply || 'Maaf, tidak ada respons dari asisten.',
-          source: res.source || 'AI Movie Buddy',
-          path: res.path || '',
-          fromCache: Boolean(res.from_cache),
+          text: res.reply || 'Maaf, belum ada balasan dari asisten.',
+          source: formatFriendlyModelLabel(res.source),
         },
       ])
     } catch (err) {
@@ -127,9 +140,8 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
         {
           id: `e-${Date.now()}`,
           role: 'ai',
-          text: `Maaf, koneksi ke server chatbot sedang terkendala (${err.message}). Silakan coba kirim ulang pesan kamu ya!`,
+          text: `Maaf, koneksi ke asisten sedang terkendala (${err.message}). Silakan coba kirim ulang ya!`,
           source: 'Status Koneksi',
-          fromCache: false,
         },
       ])
     } finally {
@@ -148,16 +160,16 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
     try {
       await resetChatSession(sessionId)
     } catch {
-      // Tetap reset state lokal meskipun server sedang sibuk
+      // Tetap bersihkan percakapan di layar
     } finally {
-      setActiveMovie(null)
+      setActiveMovieInternal(null)
+      setActiveMovieDisplay(null)
       setMessages([
         {
           id: `rst-${Date.now()}`,
           role: 'ai',
-          text: 'Riwayat chat telah direset. Mau bahas alur cerita, tokoh, atau ending film apa nih sekarang?',
-          source: 'Sesi Direset (Stateless)',
-          fromCache: false,
+          text: 'Obrolan sudah direset. Mau bahas alur cerita, tokoh, atau ending film apa sekarang?',
+          source: 'Asisten Diskusi Film',
         },
       ])
       setResetting(false)
@@ -165,11 +177,11 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
   }
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
-      {/* Jendela Chatbot Terbuka (Wireframe Gambar 8) */}
+    <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end">
+      {/* Jendela Chatbot Terbuka */}
       {isOpen && (
-        <div className="mb-3 flex flex-col w-[calc(100vw-2rem)] sm:w-[410px] h-[min(78vh,580px)] overflow-hidden rounded-3xl bg-[#0a0f1d]/95 backdrop-blur-xl border border-blue-500/30 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.95)]">
-          {/* Header Biru-Gelap */}
+        <div className="mb-3 flex flex-col w-[calc(100vw-2rem)] sm:w-[400px] h-[min(70vh,540px)] md:h-[min(76vh,570px)] overflow-hidden rounded-3xl bg-[#0a0f1d]/95 backdrop-blur-xl border border-blue-500/30 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.95)]">
+          {/* Header */}
           <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#0f1d3d] via-[#102247] to-[#0c1630] border-b border-white/10 px-4 py-3.5">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#38bdf8] text-white shadow-electric-sm">
@@ -180,7 +192,7 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
                   AI Movie Buddy
                 </h3>
                 <p className="truncate text-[11px] font-medium text-[#38bdf8]">
-                  Asisten RAG · 4 Guardrails &amp; DRP 5 Model
+                  Asisten Diskusi Film
                 </p>
               </div>
             </div>
@@ -199,7 +211,7 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                aria-label="Tutup jendela chatbot"
+                aria-label="Tutup AI Movie Buddy"
                 className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.07] hover:bg-white/[0.15] border border-white/10 text-slate-300 hover:text-white transition"
               >
                 <X className="h-4 w-4" />
@@ -207,29 +219,25 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
             </div>
           </div>
 
-          {/* Bar Status Konteks Film Terkunci (DST) & Sesi Stateless (Gambar 8) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#060913]/90 border-b border-white/10 px-4 py-2 text-[11px]">
+          {/* Bar Penanda Film yang Sedang Dibahas */}
+          <div className="flex items-center justify-between gap-2 bg-[#060913]/90 border-b border-white/10 px-4 py-2 text-[11px]">
             <div className="flex items-center gap-1.5 min-w-0">
-              <Lock className={`h-3.5 w-3.5 shrink-0 ${activeMovie ? 'text-[#38bdf8]' : 'text-slate-500'}`} />
-              <span className="text-slate-400 shrink-0">Konteks DST:</span>
+              <Film className={`h-3.5 w-3.5 shrink-0 ${activeMovieDisplay ? 'text-[#38bdf8]' : 'text-slate-500'}`} />
+              <span className="text-slate-400 shrink-0">Film dibahas:</span>
               <span
                 className={`truncate font-bold ${
-                  activeMovie ? 'text-white' : 'text-slate-500 italic font-normal'
+                  activeMovieDisplay ? 'text-white' : 'text-slate-500 italic font-normal'
                 }`}
               >
-                {activeMovie || 'Belum ada film terkunci'}
+                {activeMovieDisplay || 'Belum ada film dipilih'}
               </span>
             </div>
-            <span className="shrink-0 rounded-full bg-white/[0.04] border border-white/10 px-2 py-0.5 text-[10px] text-slate-400">
-              Sesi Stateless · Reset saat Reload
-            </span>
           </div>
 
           {/* Area Percakapan */}
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#060913]/40">
             {messages.map((m) => {
               const isUser = m.role === 'user'
-              const isGuardrail = String(m.source || '').toLowerCase().includes('guardrail')
               return (
                 <div
                   key={m.id}
@@ -244,16 +252,11 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
                   >
                     <div>{renderFormattedText(m.text)}</div>
 
-                    {/* Footer Model Aktif & Sumber Plot Wikipedia */}
                     {!isUser && m.source && (
                       <div className="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-slate-400">
                         <span className="inline-flex items-center gap-1 font-medium text-[#38bdf8]">
-                          {isGuardrail ? (
-                            <ShieldCheck className="h-3 w-3 shrink-0" />
-                          ) : (
-                            <Cpu className="h-3 w-3 shrink-0" />
-                          )}
-                          Model Aktif: {m.source}
+                          <CheckCircle2 className="h-3 w-3 shrink-0" />
+                          {m.source}
                         </span>
                         <span className="text-slate-500">Sumber: Plot Wikipedia</span>
                       </div>
@@ -263,7 +266,6 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
               )
             })}
 
-            {/* Indikator Loading Animasi */}
             {sending && (
               <div className="flex justify-start">
                 <div className="rounded-2xl rounded-bl-sm bg-[#111827] border border-white/10 px-4 py-3 flex items-center gap-2 text-xs text-slate-300">
@@ -273,7 +275,7 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
                     <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] animate-bounce" />
                   </span>
                   <span className="text-[11px] text-slate-400">
-                    Menelusuri indeks FAISS &amp; menyusun jawaban...
+                    Sedang menyiapkan jawaban...
                   </span>
                 </div>
               </div>
@@ -281,13 +283,13 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Prompt Saran Cepat saat ada film terkunci */}
-          {activeMovie && !sending && (
+          {/* Tombol Saran Cepat saat Film Terpilih */}
+          {activeMovieDisplay && !sending && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-white/5 bg-[#0a0f1d] px-3 py-2">
               {[
                 'Ceritain awal filmnya dong',
                 'Jelasin endingnya gimana',
-                `Sinopsis ${activeMovie}`,
+                `Sinopsis ${activeMovieDisplay}`,
               ].map((chip) => (
                 <button
                   key={chip}
@@ -327,25 +329,24 @@ export default function ChatbotWidget({ isOpen, onOpenChange, pendingMovieToDisc
         </div>
       )}
 
-      {/* Tombol Floating Pojok Kanan Bawah */}
+      {/* Tombol Floating Pojok Kanan Bawah (Tanpa Ikon Sparkle) */}
       <button
         type="button"
         onClick={() => onOpenChange(!isOpen)}
         aria-label={isOpen ? 'Tutup AI Movie Buddy' : 'Buka AI Movie Buddy'}
-        className={`group flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#2563eb] to-[#3b82f6] hover:from-[#1d4ed8] hover:to-[#2563eb] border border-[#38bdf8]/50 px-5 py-3.5 text-sm font-extrabold text-white transition active:scale-95 ${
+        className={`group flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#3b82f6] hover:from-[#1d4ed8] hover:to-[#2563eb] border border-[#38bdf8]/50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-extrabold text-white transition active:scale-95 ${
           isOpen ? 'shadow-electric-sm' : 'btn-electric-glow'
         }`}
       >
         {isOpen ? (
           <>
             <X className="h-4 w-4" />
-            <span>Tutup Chat</span>
+            <span>Tutup</span>
           </>
         ) : (
           <>
-            <MessageSquareText className="h-4 w-4" />
+            <MessageCircle className="h-4 w-4" />
             <span>AI Movie Buddy</span>
-            <Sparkles className="h-3.5 w-3.5 text-sky-200" />
           </>
         )}
       </button>
