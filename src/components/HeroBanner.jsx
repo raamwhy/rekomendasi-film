@@ -51,34 +51,34 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
       onMouseLeave={() => setPaused(false)}
       className="relative w-full min-h-[560px] sm:min-h-[620px] lg:min-h-[670px] overflow-hidden bg-black flex items-end"
     >
-      {/* Ambient Blur Sangat Lembut di Latar Belakang */}
+      {/* Ambient Blur Lembut di Latar Belakang */}
       {posterLarge && (
         <img
           key={`amb-${current.tmdb_id}`}
           src={posterLarge}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-15 blur-3xl scale-110 transition-opacity duration-700"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-30 blur-3xl scale-110 transition-opacity duration-700"
         />
       )}
 
-      {/* Poster Potret Besar & Tajam di Sisi Kanan dengan Gradasi Hitam Murni */}
+      {/* Poster Potret Besar, Tajam, dan Terang di Sisi Kanan (Desktop) & Latar Penuh (Mobile) */}
       {posterLarge && (
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[56%] lg:w-[48%] xl:w-[44%] flex items-center justify-end overflow-hidden">
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[58%] lg:w-[50%] xl:w-[46%] flex items-center justify-end overflow-hidden">
           <div className="relative h-full w-full flex items-center justify-end md:pr-6 lg:pr-12">
             <img
               key={`hero-${current.tmdb_id}`}
               src={posterLarge}
               alt={current.title}
-              className="h-full w-full md:w-auto md:max-w-none object-cover object-top md:object-contain opacity-40 md:opacity-95 hero-poster-mask transition-all duration-700"
+              className="h-full w-full md:w-auto md:max-w-none object-cover object-top md:object-contain opacity-75 md:opacity-100 brightness-105 hero-poster-mask transition-all duration-700"
             />
           </div>
         </div>
       )}
 
-      {/* Lapisan Gradasi Hitam Murni (#000000) */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black via-black/90 md:via-black/80 to-transparent" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/65" />
+      {/* Gradasi Hitam Halus Secukupnya di Kiri & Tepi Bawah agar Teks Kontras & Poster Tetap Terang */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/95 via-black/60 md:via-black/50 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/25" />
 
       {/* Konten Utama Kiri–Tengah */}
       <div className="relative z-10 mx-auto w-[94%] max-w-7xl px-2 sm:px-6 pt-28 sm:pt-32 pb-12 sm:pb-16">

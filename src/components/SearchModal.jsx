@@ -91,7 +91,7 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 pt-12 sm:pt-6"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/80 backdrop-blur-md p-0 md:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Cari Film"
@@ -99,7 +99,7 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl max-h-[84vh] flex flex-col overflow-hidden rounded-3xl bg-[#0e0e10] border border-white/10 shadow-[0_28px_80px_-14px_rgba(0,0,0,0.98)]"
+        className="w-full md:max-w-xl max-h-[85dvh] md:max-h-[84vh] flex flex-col overflow-hidden rounded-t-2xl md:rounded-3xl bg-[#0e0e10] border-t md:border border-white/10 shadow-[0_28px_80px_-14px_rgba(0,0,0,0.98)] pb-[env(safe-area-inset-bottom)] md:pb-0"
       >
         {/* Header Modal */}
         <div className="flex items-center justify-between border-b border-white/10 bg-[#111113] px-5 sm:px-6 py-4">
@@ -118,7 +118,7 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
           </button>
         </div>
 
-        {/* Input Auto-Focus */}
+        {/* Input Auto-Focus (minimal 16px text-base di mobile anti-zoom iOS Safari) */}
         <div className="border-b border-white/10 bg-[#0b0b0d] px-5 sm:px-6 py-3.5">
           <div className="relative flex items-center">
             <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-400" />
@@ -130,7 +130,7 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari judul film..."
               aria-label="Cari judul film"
-              className="w-full rounded-full bg-zinc-900 border border-white/10 pl-10 pr-9 py-2.5 text-sm text-white placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition"
+              className="w-full rounded-full bg-zinc-900 border border-white/10 pl-10 pr-9 py-2.5 text-base md:text-sm text-white placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition"
             />
             {searching ? (
               <Loader2 className="absolute right-3.5 h-4 w-4 animate-spin text-blue-400" />

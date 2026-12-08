@@ -33,9 +33,12 @@ const GOAL_META = {
 }
 
 const PILL_IDLE =
-  'w-fit rounded-full px-4 py-2 text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-300 border border-white/10 hover:bg-zinc-800 hover:text-white transition-colors'
+  'w-fit rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-300 border border-white/10 hover:bg-zinc-800 hover:text-white transition-colors'
 const PILL_ACTIVE =
-  'w-fit rounded-full px-4 py-2 text-xs sm:text-sm font-semibold bg-blue-600 text-white border border-blue-600 transition-colors'
+  'w-fit rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold bg-blue-600 text-white border border-blue-600 transition-colors'
+
+const BENTO_CARD =
+  'bg-zinc-950/70 border border-white/10 rounded-2xl p-5 sm:p-6 text-left flex flex-col'
 
 export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
   const moods = metadata?.mood_categories || ['Bosan', 'Stres', 'Sedih', 'Senang', 'Tegang', 'Lelah']
@@ -148,8 +151,8 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
   const isRelaxed = recommendations.some((r) => r.filter_relaxed === true)
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-8 pt-24 sm:pt-28 pb-16 bg-black">
-      {/* Header Halaman (rata kiri sejajar persis dengan Rekomendasi Film untuk Kamu) */}
+    <div className="mx-auto w-[94%] max-w-7xl px-2 sm:px-6 pt-24 sm:pt-28 pb-16 bg-black">
+      {/* Header Halaman: sejajar tepi kiri Home, Navbar, dan Bento Grid */}
       <div className="mb-8 max-w-2xl text-left">
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
           Temukan Film yang Pas dengan Mood Kamu
@@ -159,160 +162,169 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         </p>
       </div>
 
-      {/* BAGIAN ATAS: Label ringkas rata kiri sejajar, tombol pilihan & CTA tetap rata tengah di desktop */}
-      <form onSubmit={handleSubmit} className="space-y-7 border border-white/10 bg-zinc-950/60 rounded-2xl p-6 sm:p-8">
-        {/* Mood Kamu Saat Ini */}
-        <div>
-          <p className="mb-3 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Mood Kamu Saat Ini
-          </p>
-          <div className="flex flex-wrap gap-2.5 md:justify-center">
-            {moods.map((m) => {
-              const active = mood === m
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setMood(m)}
-                  className={active ? PILL_ACTIVE : PILL_IDLE}
-                >
-                  {m}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Tujuan Menonton + Nuansa cerita */}
-        <div>
-          <p className="mb-3 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Tujuan Menonton
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl md:mx-auto">
-            {goals.map((g) => {
-              const active = goal === g
-              const info = GOAL_META[g] || { title: g, sub: '', icon: Compass }
-              const Icon = info.icon
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setGoal(g)}
-                  className={`flex flex-col items-start md:items-center rounded-2xl px-4 py-3.5 text-left md:text-center border transition-colors ${
-                    active
-                      ? 'bg-blue-600 border-blue-600 text-white'
-                      : 'bg-zinc-900 border-white/10 text-zinc-200 hover:bg-zinc-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 md:justify-center">
-                    <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-zinc-400'}`} />
-                    <span className="text-sm font-bold">{info.title}</span>
-                  </div>
-                  <span className={`mt-1 text-xs ${active ? 'text-blue-100' : 'text-zinc-400'}`}>
-                    {info.sub}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-
-          {scenarioInfo.focus && (
-            <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-zinc-400 md:text-center md:max-w-2xl md:mx-auto">
-              <span className="font-semibold text-blue-400">Nuansa cerita:</span> {scenarioInfo.focus}
+      {/* BAGIAN ATAS: Bento Grid 5 Kotak Border Terpisah (1 Tinggi Kiri + 2x2 Kanan) */}
+      <form onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+          {/* SISI KIRI (1 Kotak Tinggi Penuh — lg:col-span-1): Mood Kamu Saat Ini */}
+          <div className={`${BENTO_CARD} lg:col-span-1`}>
+            <p className="mb-4 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Mood Kamu Saat Ini
             </p>
-          )}
+            <div className="flex flex-col gap-2.5 flex-1 justify-between">
+              {moods.map((m) => {
+                const active = mood === m
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setMood(m)}
+                    className={`w-full rounded-xl px-4 py-3 text-left text-sm font-semibold border transition-colors ${
+                      active
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-zinc-900 text-zinc-300 border-white/10 hover:bg-zinc-800 hover:text-white'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* SISI KANAN (Grid 2x2 = 4 Kotak Seimbang — lg:col-span-2) */}
+          <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Kotak 1 (Kanan Atas Kiri): Tujuan Menonton + Nuansa cerita */}
+            <div className={BENTO_CARD}>
+              <p className="mb-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                Tujuan Menonton
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {goals.map((g) => {
+                  const active = goal === g
+                  const info = GOAL_META[g] || { title: g, sub: '', icon: Compass }
+                  const Icon = info.icon
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setGoal(g)}
+                      className={`flex flex-col items-start rounded-xl px-3.5 py-3 text-left border transition-colors ${
+                        active
+                          ? 'bg-blue-600 border-blue-600 text-white'
+                          : 'bg-zinc-900 border-white/10 text-zinc-200 hover:bg-zinc-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-zinc-400'}`} />
+                        <span className="text-xs sm:text-sm font-bold leading-snug">{info.title}</span>
+                      </div>
+                      <span className={`mt-1 text-[11px] ${active ? 'text-blue-100' : 'text-zinc-400'}`}>
+                        {info.sub}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {scenarioInfo.focus && (
+                <p className="mt-3.5 text-xs leading-relaxed text-zinc-400 text-left">
+                  <span className="font-semibold text-blue-400">Nuansa cerita:</span> {scenarioInfo.focus}
+                </p>
+              )}
+            </div>
+
+            {/* Kotak 2 (Kanan Atas Kanan): Genre (Multi-Select) */}
+            <div className={BENTO_CARD}>
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 text-left">
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                  Genre
+                </p>
+                {selectedGenresApi.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedGenresApi([])}
+                    className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
+                  >
+                    Hapus pilihan ({selectedGenresApi.length})
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-zinc-500">Boleh pilih lebih dari satu</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2 justify-start">
+                {allowedGenresApi.map((apiGenre) => {
+                  const labelId = translateGenreToId(apiGenre)
+                  const checked = selectedGenresApi.includes(apiGenre)
+                  return (
+                    <button
+                      key={apiGenre}
+                      type="button"
+                      aria-pressed={checked}
+                      onClick={() => toggleGenre(apiGenre)}
+                      className={checked ? PILL_ACTIVE : PILL_IDLE}
+                    >
+                      {labelId}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Kotak 3 (Kanan Bawah Kiri): Durasi (Single-Select) */}
+            <div className={BENTO_CARD}>
+              <div className="mb-3.5 flex items-center justify-start gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                <Clock className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                <span>Durasi</span>
+              </div>
+              <div className="flex flex-wrap gap-2 justify-start">
+                {durationOptions.map((opt) => {
+                  const active = duration === opt
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setDuration(opt)}
+                      className={active ? PILL_ACTIVE : PILL_IDLE}
+                    >
+                      {formatDurationLabel(opt)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Kotak 4 (Kanan Bawah Kanan): Era Rilis (Single-Select) */}
+            <div className={BENTO_CARD}>
+              <div className="mb-3.5 flex items-center justify-start gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                <Calendar className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                <span>Era Rilis</span>
+              </div>
+              <div className="flex flex-wrap gap-2 justify-start">
+                {eraOptions.map((opt) => {
+                  const active = era === opt
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setEra(opt)}
+                      className={active ? PILL_ACTIVE : PILL_IDLE}
+                    >
+                      {formatEraLabel(opt)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Genre (MULTI-SELECT) */}
-        <div>
-          <div className="mb-3 flex flex-wrap items-center justify-start md:justify-center gap-3 text-left md:text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              Genre
-            </p>
-            {selectedGenresApi.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => setSelectedGenresApi([])}
-                className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                Hapus pilihan ({selectedGenresApi.length})
-              </button>
-            ) : (
-              <span className="text-xs text-zinc-500">Boleh pilih lebih dari satu</span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-2.5 md:justify-center">
-            {allowedGenresApi.map((apiGenre) => {
-              const labelId = translateGenreToId(apiGenre)
-              const checked = selectedGenresApi.includes(apiGenre)
-              return (
-                <button
-                  key={apiGenre}
-                  type="button"
-                  aria-pressed={checked}
-                  onClick={() => toggleGenre(apiGenre)}
-                  className={checked ? PILL_ACTIVE : PILL_IDLE}
-                >
-                  {labelId}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Durasi (SINGLE-SELECT) */}
-        <div>
-          <div className="mb-3 flex items-center justify-start md:justify-center gap-1.5 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            <Clock className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-            <span>Durasi</span>
-          </div>
-          <div className="flex flex-wrap gap-2.5 md:justify-center">
-            {durationOptions.map((opt) => {
-              const active = duration === opt
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setDuration(opt)}
-                  className={active ? PILL_ACTIVE : PILL_IDLE}
-                >
-                  {formatDurationLabel(opt)}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Era Rilis (SINGLE-SELECT) */}
-        <div>
-          <div className="mb-3 flex items-center justify-start md:justify-center gap-1.5 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            <Calendar className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-            <span>Era Rilis</span>
-          </div>
-          <div className="flex flex-wrap gap-2.5 md:justify-center">
-            {eraOptions.map((opt) => {
-              const active = era === opt
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setEra(opt)}
-                  className={active ? PILL_ACTIVE : PILL_IDLE}
-                >
-                  {formatEraLabel(opt)}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Tombol Cari Rekomendasi Film */}
-        <div className="pt-1 md:flex md:justify-center">
+        {/* Tombol Cari Rekomendasi Film di LUAR ke-5 kotak border, langsung di atas latar hitam pekat */}
+        <div className="flex justify-center my-8">
           <button
             type="submit"
             disabled={loading}
@@ -333,8 +345,8 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         </div>
       </form>
 
-      {/* BAGIAN BAWAH: Hasil Rekomendasi Film (Full Hitam tanpa kotak/border luar maupun kartu) */}
-      <section className="mt-14 space-y-6">
+      {/* BAGIAN BAWAH: Hasil Rekomendasi Film (Full Hitam, sejajar lebar Home & Bento Grid) */}
+      <section className="mt-4 space-y-6">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl sm:text-2xl font-extrabold text-white">
@@ -428,11 +440,10 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                     </div>
                   </div>
 
-                  {/* Informasi Film (Full Hitam tanpa kotak) */}
+                  {/* Informasi Film */}
                   <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-start justify-between gap-2.5">
-                        {/* Judul saja tanpa tahun dalam kurung */}
                         <button
                           type="button"
                           onClick={() => onOpenDetail(movie.tmdb_id)}
