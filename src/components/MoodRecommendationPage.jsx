@@ -273,22 +273,22 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
               </div>
             </div>
 
-            {/* Kotak 3 (Kanan Bawah Kiri): Durasi (Single-Select) */}
+            {/* Kotak 3 (Kanan Bawah Kiri): Durasi (Single-Select, kiri-kanan mentok) */}
             <div className={BENTO_CARD}>
-              <div className="mb-3.5 flex items-center justify-start gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                <Clock className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-                <span>Durasi</span>
-              </div>
-              <div className="flex flex-wrap gap-2 justify-start">
-                {durationOptions.map((opt) => {
+              <p className="mb-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                Durasi
+              </p>
+              <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 items-center">
+                {durationOptions.map((opt, idx) => {
                   const active = duration === opt
+                  const alignClass = idx % 2 === 0 ? 'justify-self-start' : 'justify-self-end'
                   return (
                     <button
                       key={opt}
                       type="button"
                       aria-pressed={active}
                       onClick={() => setDuration(opt)}
-                      className={active ? PILL_ACTIVE : PILL_IDLE}
+                      className={`${active ? PILL_ACTIVE : PILL_IDLE} ${alignClass}`}
                     >
                       {formatDurationLabel(opt)}
                     </button>
@@ -297,22 +297,27 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
               </div>
             </div>
 
-            {/* Kotak 4 (Kanan Bawah Kanan): Era Rilis (Single-Select) */}
+            {/* Kotak 4 (Kanan Bawah Kanan): Era Rilis (Single-Select, kiri-kanan mentok + opsi ke-5 di tengah) */}
             <div className={BENTO_CARD}>
-              <div className="mb-3.5 flex items-center justify-start gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                <Calendar className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-                <span>Era Rilis</span>
-              </div>
-              <div className="flex flex-wrap gap-2 justify-start">
-                {eraOptions.map((opt) => {
+              <p className="mb-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                Era Rilis
+              </p>
+              <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 items-center">
+                {eraOptions.map((opt, idx) => {
                   const active = era === opt
+                  const isLastOdd = idx === eraOptions.length - 1 && eraOptions.length % 2 === 1
+                  const alignClass = isLastOdd
+                    ? 'col-span-2 justify-self-center'
+                    : idx % 2 === 0
+                      ? 'justify-self-start'
+                      : 'justify-self-end'
                   return (
                     <button
                       key={opt}
                       type="button"
                       aria-pressed={active}
                       onClick={() => setEra(opt)}
-                      className={active ? PILL_ACTIVE : PILL_IDLE}
+                      className={`${active ? PILL_ACTIVE : PILL_IDLE} ${alignClass}`}
                     >
                       {formatEraLabel(opt)}
                     </button>
