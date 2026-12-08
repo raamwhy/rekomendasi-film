@@ -37,6 +37,11 @@ const PILL_IDLE =
 const PILL_ACTIVE =
   'w-fit rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold bg-blue-600 text-white border border-blue-600 transition-colors'
 
+const BENTO_PILL_IDLE =
+  'rounded-full px-3 py-2.5 text-xs sm:text-[13px] font-medium whitespace-nowrap text-center bg-zinc-900 text-zinc-300 border border-white/10 hover:bg-zinc-800 hover:text-white transition-colors'
+const BENTO_PILL_ACTIVE =
+  'rounded-full px-3 py-2.5 text-xs sm:text-[13px] font-semibold whitespace-nowrap text-center bg-blue-600 text-white border border-blue-600 transition-colors'
+
 const BENTO_CARD =
   'bg-zinc-950/70 border border-white/10 rounded-2xl p-5 sm:p-6 text-left flex flex-col'
 
@@ -162,11 +167,11 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         </p>
       </div>
 
-      {/* BAGIAN ATAS: Bento Grid 5 Kotak Border Terpisah (1 Tinggi Kiri + 2x2 Kanan) */}
+      {/* BAGIAN ATAS: Bento Grid 5 Kotak Border Terpisah (280px Kiri + 1fr Grid 2x2 Kanan) */}
       <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
-          {/* SISI KIRI (1 Kotak Tinggi Penuh — lg:col-span-1): Mood Kamu Saat Ini */}
-          <div className={`${BENTO_CARD} lg:col-span-1`}>
+        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 items-stretch">
+          {/* SISI KIRI (1 Kotak Tinggi Penuh 280px): Mood Kamu Saat Ini */}
+          <div className={BENTO_CARD}>
             <p className="mb-4 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
               Mood Kamu Saat Ini
             </p>
@@ -192,8 +197,8 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
             </div>
           </div>
 
-          {/* SISI KANAN (Grid 2x2 = 4 Kotak Seimbang — lg:col-span-2) */}
-          <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* SISI KANAN (Grid 2x2 = 4 Kotak Seimbang — 1fr lega) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Kotak 1 (Kanan Atas Kiri): Tujuan Menonton + Nuansa cerita */}
             <div className={BENTO_CARD}>
               <p className="mb-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
@@ -273,22 +278,21 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
               </div>
             </div>
 
-            {/* Kotak 3 (Kanan Bawah Kiri): Durasi (Single-Select, kiri-kanan mentok) */}
+            {/* Kotak 3 (Kanan Bawah Kiri): Durasi (Single-Select, lebar seragam 1 baris) */}
             <div className={BENTO_CARD}>
               <p className="mb-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Durasi
               </p>
-              <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 items-center">
-                {durationOptions.map((opt, idx) => {
+              <div className="grid grid-cols-2 gap-2.5">
+                {durationOptions.map((opt) => {
                   const active = duration === opt
-                  const alignClass = idx % 2 === 0 ? 'justify-self-start' : 'justify-self-end'
                   return (
                     <button
                       key={opt}
                       type="button"
                       aria-pressed={active}
                       onClick={() => setDuration(opt)}
-                      className={`${active ? PILL_ACTIVE : PILL_IDLE} ${alignClass}`}
+                      className={`w-full ${active ? BENTO_PILL_ACTIVE : BENTO_PILL_IDLE}`}
                     >
                       {formatDurationLabel(opt)}
                     </button>
@@ -297,27 +301,24 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
               </div>
             </div>
 
-            {/* Kotak 4 (Kanan Bawah Kanan): Era Rilis (Single-Select, kiri-kanan mentok + opsi ke-5 di tengah) */}
+            {/* Kotak 4 (Kanan Bawah Kanan): Era Rilis (Single-Select, lebar seragam 1 baris + opsi ke-5 di tengah) */}
             <div className={BENTO_CARD}>
               <p className="mb-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Era Rilis
               </p>
-              <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 items-center">
+              <div className="grid grid-cols-2 gap-2.5">
                 {eraOptions.map((opt, idx) => {
                   const active = era === opt
                   const isLastOdd = idx === eraOptions.length - 1 && eraOptions.length % 2 === 1
-                  const alignClass = isLastOdd
-                    ? 'col-span-2 justify-self-center'
-                    : idx % 2 === 0
-                      ? 'justify-self-start'
-                      : 'justify-self-end'
                   return (
                     <button
                       key={opt}
                       type="button"
                       aria-pressed={active}
                       onClick={() => setEra(opt)}
-                      className={`${active ? PILL_ACTIVE : PILL_IDLE} ${alignClass}`}
+                      className={`${isLastOdd ? 'col-span-2 w-1/2 mx-auto' : 'w-full'} ${
+                        active ? BENTO_PILL_ACTIVE : BENTO_PILL_IDLE
+                      }`}
                     >
                       {formatEraLabel(opt)}
                     </button>
