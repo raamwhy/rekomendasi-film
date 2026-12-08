@@ -36,21 +36,21 @@ export default function Navbar({
 
   return (
     <>
-      {/* TOP NAVBAR: Transparan penuh saat di atas, berubah gelap melayang saat di-scroll */}
+      {/* TOP NAVBAR: Transparan di scrollY===0, kapsul bulat penuh hitam buram saat di-scroll */}
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          scrolled || mobileMenuOpen ? 'px-3 sm:px-6 pt-2.5' : 'px-0 pt-0'
+          scrolled || mobileMenuOpen ? 'pt-3' : 'pt-0'
         }`}
       >
         <div
-          className={`mx-auto transition-all duration-300 ${
+          className={`mx-auto w-[94%] max-w-7xl transition-all duration-300 ${
             scrolled || mobileMenuOpen
-              ? 'max-w-7xl rounded-2xl bg-[#0a0f1d]/90 backdrop-blur-md border border-white/10 shadow-[0_14px_45px_-12px_rgba(0,0,0,0.9)] px-4 sm:px-6 py-2.5'
-              : 'max-w-7xl bg-transparent border border-transparent px-4 sm:px-8 py-4'
+              ? 'rounded-full bg-black/80 backdrop-blur-md border border-white/10 shadow-[0_14px_45px_-12px_rgba(0,0,0,0.95)] px-5 sm:px-6 py-2.5'
+              : 'rounded-full bg-transparent border border-transparent px-4 sm:px-6 py-4'
           }`}
         >
           <div className="flex items-center justify-between gap-4">
-            {/* KIRI: Logo Teks MoviMood (Full Biru Elektrik, Tanpa Kotak Ikon) + 3 Menu Rata Kiri */}
+            {/* KIRI: Logo MoviMood (Oswald Bold mixed-case, full biru elektrik) + 3 Menu Rata Kiri */}
             <div className="flex items-center gap-6 lg:gap-8 min-w-0">
               <button
                 type="button"
@@ -58,12 +58,12 @@ export default function Navbar({
                 className="shrink-0 text-left group focus:outline-none"
                 aria-label="Beranda MoviMood"
               >
-                <span className="block font-brand text-3xl sm:text-[34px] tracking-wider leading-none text-[#3b82f6] group-hover:text-[#60a5fa] transition-colors drop-shadow-[0_2px_12px_rgba(37,99,235,0.45)]">
+                <span className="block font-brand font-bold text-[28px] sm:text-[32px] tracking-tight leading-none text-[#3b82f6] group-hover:text-blue-400 transition-colors">
                   MoviMood
                 </span>
               </button>
 
-              {/* Desktop Menu (rata kiri tepat di kanan logo; hanya menu aktif yang punya pill biru) */}
+              {/* Desktop Menu: Hover pill abu transparan, aktif pill biru */}
               <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-1.5">
                 {NAV_ITEMS.map((item) => {
                   const isActive = activePage === item.id
@@ -72,10 +72,10 @@ export default function Navbar({
                       key={item.id}
                       type="button"
                       onClick={() => handleNavClick(item.id)}
-                      className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+                      className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors duration-200 ${
                         isActive
-                          ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
-                          : 'text-slate-300 hover:text-white border border-transparent'
+                          ? 'bg-blue-600/20 text-blue-400'
+                          : 'text-zinc-300 hover:bg-white/15 hover:text-white'
                       }`}
                     >
                       {item.label}
@@ -85,21 +85,21 @@ export default function Navbar({
               </nav>
             </div>
 
-            {/* KANAN DESKTOP: Ikon Search Saja (membuka Popup Modal Cari Film ala IDLIX) */}
+            {/* KANAN DESKTOP: Ikon Search Saja */}
             <div className="hidden md:flex items-center">
               <button
                 type="button"
                 onClick={onOpenSearch}
                 aria-label="Cari film"
                 title="Cari Film"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] hover:bg-blue-600/25 border border-white/10 hover:border-blue-500/40 text-slate-200 hover:text-[#38bdf8] transition"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 hover:bg-white/15 hover:text-white transition-colors"
               >
-                <Search className="h-4 w-4" />
+                <Search className="h-[18px] w-[18px]" />
               </button>
             </div>
 
             {/* KANAN MOBILE: Ikon Search + Tombol Menu */}
-            <div className="flex md:hidden items-center gap-2">
+            <div className="flex md:hidden items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -107,7 +107,7 @@ export default function Navbar({
                   onOpenSearch()
                 }}
                 aria-label="Cari film"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.06] hover:bg-blue-600/25 border border-white/10 text-slate-200 transition"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
               >
                 <Search className="h-4 w-4" />
               </button>
@@ -115,48 +115,48 @@ export default function Navbar({
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 aria-label="Buka menu navigasi"
-                className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
+                className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                   mobileMenuOpen
-                    ? 'bg-blue-600/20 border-blue-500/40 text-blue-400'
-                    : 'bg-white/[0.06] border-white/10 text-slate-200'
+                    ? 'bg-blue-600/20 text-blue-400'
+                    : 'bg-white/[0.06] hover:bg-white/15 text-zinc-200'
                 }`}
               >
                 {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
             </div>
           </div>
-
-          {/* Mobile Menu Drawer */}
-          {mobileMenuOpen && (
-            <div className="mt-3 pt-3 border-t border-white/10 md:hidden space-y-1.5">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon
-                const isActive = activePage === item.id
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                      isActive
-                        ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
-                        : 'text-slate-300 hover:bg-white/[0.05] hover:text-white border border-transparent'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          )}
         </div>
+
+        {/* Mobile Menu Drawer terpisah di bawah kapsul agar top bar tetap bulat penuh */}
+        {mobileMenuOpen && (
+          <div className="mx-auto mt-2 w-[94%] max-w-7xl md:hidden rounded-2xl bg-[#0e0e10]/95 backdrop-blur-md border border-white/10 p-3 shadow-2xl space-y-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon
+              const isActive = activePage === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-blue-600/20 text-blue-400'
+                      : 'text-zinc-300 hover:bg-white/15 hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </header>
 
-      {/* MOBILE FIXED BOTTOM NAVIGATION BAR */}
+      {/* MOBILE FIXED BOTTOM NAVIGATION BAR (Hitam Netral) */}
       <nav
         aria-label="Navigasi bawah mobile"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-t border-white/10 px-2 pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-xl border-t border-white/10 px-2 pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-3">
           {NAV_ITEMS.map((item) => {
@@ -167,14 +167,14 @@ export default function Navbar({
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                className={`relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 transition ${
-                  isActive ? 'text-[#3b82f6]' : 'text-slate-400 hover:text-slate-200'
+                className={`relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 transition-colors ${
+                  isActive ? 'text-blue-500' : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-10 rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8]" />
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-10 rounded-full bg-blue-500" />
                 )}
-                <Icon className={`h-5 w-5 ${isActive ? 'text-[#38bdf8]' : ''}`} />
+                <Icon className="h-5 w-5" />
                 <span className="text-[10.5px] font-semibold leading-tight text-center truncate max-w-full">
                   {item.label}
                 </span>

@@ -31,7 +31,6 @@ export default function App() {
   const [chatOpen, setChatOpen] = useState(false)
   const [pendingMovieToDiscuss, setPendingMovieToDiscuss] = useState(null)
 
-  // Muat metadata parameter Mood & Tujuan dari API
   useEffect(() => {
     let active = true
     fetchMetadata()
@@ -46,7 +45,6 @@ export default function App() {
     }
   }, [])
 
-  // Sinkronkan tombol Back/Forward browser
   useEffect(() => {
     const onPopState = () => {
       setActivePage(getPageFromPath(window.location.pathname))
@@ -92,7 +90,7 @@ export default function App() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#060913] text-[#f8fafc] flex flex-col pb-16 md:pb-0">
+    <div className="min-h-screen bg-black text-white flex flex-col pb-16 md:pb-0">
       {/* Navbar Desktop & Mobile */}
       <Navbar
         activePage={activePage}
@@ -101,7 +99,7 @@ export default function App() {
       />
 
       {/* Konten 3 Halaman Terpisah */}
-      <main className="flex-1">
+      <main className="flex-1 bg-black">
         {activePage === 'home' && (
           <HomePage
             onOpenDetail={handleOpenDetail}
@@ -125,13 +123,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer Super Minimalis (Teks Logo MoviMood + Copyright saja) */}
-      <footer className="border-t border-white/10 bg-[#080d1a] py-6 px-4 sm:px-8">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span className="font-brand text-2xl tracking-wider leading-none text-[#3b82f6]">
+      {/* Footer Menyatu Mulus dengan Latar Hitam Murni */}
+      <footer className="bg-black border-t border-white/10 py-6">
+        <div className="mx-auto w-[94%] max-w-7xl px-2 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span className="font-brand font-bold text-2xl tracking-tight leading-none text-[#3b82f6]">
             MoviMood
           </span>
-          <p className="text-xs text-slate-500">© 2026 MoviMood</p>
+          <p className="text-xs text-zinc-500">© 2026 MoviMood</p>
         </div>
       </footer>
 

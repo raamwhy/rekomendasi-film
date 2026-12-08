@@ -8,22 +8,22 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
-        brand: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+        brand: ['"Oswald"', 'sans-serif'],
       },
       colors: {
         cinema: {
-          bg: '#060913',
-          surface: '#0a0f1d',
-          card: '#111827',
-          elevated: '#131c31',
+          bg: '#000000',
+          surface: '#09090b',
+          card: '#111113',
+          elevated: '#18181b',
           electric: '#2563eb',
           blue: '#3b82f6',
-          glow: '#38bdf8',
+          glow: '#60a5fa',
         },
       },
       boxShadow: {
         'electric': '0 0 24px -4px rgba(37, 99, 235, 0.45)',
-        'electric-sm': '0 0 14px -3px rgba(56, 189, 248, 0.35)',
+        'electric-sm': '0 0 14px -3px rgba(59, 130, 246, 0.35)',
       },
     },
   },

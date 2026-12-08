@@ -11,7 +11,6 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
   const [searching, setSearching] = useState(false)
   const inputRef = useRef(null)
 
-  // Muat Top 10 Film Populer saat modal pertama kali dibuka
   useEffect(() => {
     if (!isOpen) return
     const timer = setTimeout(() => {
@@ -47,7 +46,6 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
     }
   }, [isOpen, onClose, popularMovies.length])
 
-  // Reset input saat modal ditutup
   useEffect(() => {
     if (!isOpen) {
       setQuery('')
@@ -56,7 +54,6 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
     }
   }, [isOpen])
 
-  // Live search saat pengguna mengetik
   useEffect(() => {
     if (!isOpen) return
     const trimmed = query.trim()
@@ -94,7 +91,7 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-6 pt-12 sm:pt-6"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 pt-12 sm:pt-6"
       role="dialog"
       aria-modal="true"
       aria-label="Cari Film"
@@ -102,12 +99,12 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl max-h-[84vh] flex flex-col overflow-hidden rounded-3xl bg-[#0b1222] border border-white/15 shadow-[0_28px_80px_-14px_rgba(0,0,0,0.95)]"
+        className="w-full max-w-xl max-h-[84vh] flex flex-col overflow-hidden rounded-3xl bg-[#0e0e10] border border-white/10 shadow-[0_28px_80px_-14px_rgba(0,0,0,0.98)]"
       >
         {/* Header Modal */}
-        <div className="flex items-center justify-between border-b border-white/10 bg-[#0d162a] px-5 sm:px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#111113] px-5 sm:px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <Search className="h-4 w-4 text-[#38bdf8]" />
+            <Search className="h-4 w-4 text-blue-400" />
             <h2 className="text-base sm:text-lg font-extrabold text-white">Cari Film</h2>
           </div>
 
@@ -115,16 +112,16 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
             type="button"
             onClick={onClose}
             aria-label="Tutup pencarian"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-slate-300 hover:text-white transition"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 hover:text-white transition"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Input Auto-Focus */}
-        <div className="border-b border-white/10 bg-[#09101f] px-5 sm:px-6 py-3.5">
+        <div className="border-b border-white/10 bg-[#0b0b0d] px-5 sm:px-6 py-3.5">
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-400" />
             <input
               ref={inputRef}
               type="text"
@@ -133,10 +130,10 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari judul film..."
               aria-label="Cari judul film"
-              className="w-full rounded-xl bg-[#111827] border border-white/15 pl-10 pr-9 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#3b82f6] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 transition"
+              className="w-full rounded-full bg-zinc-900 border border-white/10 pl-10 pr-9 py-2.5 text-sm text-white placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/30 transition"
             />
             {searching ? (
-              <Loader2 className="absolute right-3 h-4 w-4 animate-spin text-[#38bdf8]" />
+              <Loader2 className="absolute right-3.5 h-4 w-4 animate-spin text-blue-400" />
             ) : query ? (
               <button
                 type="button"
@@ -145,7 +142,7 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
                   inputRef.current?.focus()
                 }}
                 aria-label="Hapus kata kunci"
-                className="absolute right-3 text-slate-400 hover:text-white transition"
+                className="absolute right-3.5 text-zinc-400 hover:text-white transition"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -158,8 +155,8 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
           {!trimmed ? (
             <div>
               <div className="mb-3 flex items-center gap-2 px-1">
-                <Flame className="h-4 w-4 text-[#38bdf8]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                <Flame className="h-4 w-4 text-blue-400" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                   10 Film Populer Teratas
                 </h3>
               </div>
@@ -167,18 +164,18 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
               {loadingPopular ? (
                 <div className="space-y-2.5 animate-pulse">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="flex items-center gap-3 rounded-xl bg-white/[0.03] p-2.5">
-                      <div className="h-7 w-7 rounded-full bg-white/10" />
-                      <div className="h-12 w-8 rounded-md bg-white/10" />
+                    <div key={i} className="flex items-center gap-3 rounded-xl bg-zinc-900/60 p-2.5">
+                      <div className="h-7 w-7 rounded-full bg-zinc-800" />
+                      <div className="h-12 w-8 rounded-md bg-zinc-800" />
                       <div className="flex-1 space-y-2">
-                        <div className="h-3.5 w-3/5 rounded bg-white/10" />
-                        <div className="h-3 w-1/3 rounded bg-white/5" />
+                        <div className="h-3.5 w-3/5 rounded bg-zinc-800" />
+                        <div className="h-3 w-1/3 rounded bg-zinc-900" />
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   {popularMovies.slice(0, 10).map((movie, idx) => {
                     const rank = idx + 1
                     const isFirst = rank === 1
@@ -187,40 +184,41 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
                         key={movie.tmdb_id}
                         type="button"
                         onClick={() => handlePickMovie(movie.tmdb_id)}
-                        className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-blue-600/15 border border-transparent hover:border-blue-500/25 transition"
+                        className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-white/[0.08] transition-colors"
                       >
                         <span
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                             isFirst
-                              ? 'bg-[#2563eb] text-white shadow-electric-sm ring-2 ring-[#38bdf8]/40'
-                              : 'bg-white/10 text-slate-300'
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-zinc-800 text-zinc-300'
                           }`}
                         >
                           #{rank}
                         </span>
 
-                        <div className="w-9 shrink-0">
+                        <div className="w-9 shrink-0 overflow-hidden rounded-md">
                           <MoviePoster
                             posterPath={movie.poster_path}
                             title={movie.title}
                             releaseYear={movie.release_year}
                             size="w185"
                             className="rounded-md"
+                            imgClassName="group-hover:scale-105"
                           />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-slate-100 group-hover:text-[#38bdf8] transition">
+                          <p className="truncate text-sm font-bold text-zinc-100 group-hover:text-blue-400 transition-colors">
                             {movie.title}
                           </p>
-                          <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
+                          <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-500">
                             <span>{movie.release_year}</span>
                             <span>·</span>
                             <span>{movie.runtime} mnt</span>
                           </div>
                         </div>
 
-                        <span className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-white/[0.05] border border-white/10 px-2 py-1 text-xs font-bold text-amber-300">
+                        <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-zinc-900 border border-white/10 px-2.5 py-1 text-xs font-bold text-amber-300">
                           <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                           {Number(movie.vote_average || 0).toFixed(1)}
                         </span>
@@ -231,49 +229,50 @@ export default function SearchModal({ isOpen, onClose, onSelectMovie }) {
               )}
             </div>
           ) : searching && results.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
+            <div className="py-10 text-center text-xs text-zinc-400">
               Mencari film &ldquo;{trimmed}&rdquo;...
             </div>
           ) : results.length === 0 ? (
             <div className="py-10 text-center space-y-1">
-              <p className="text-sm font-semibold text-slate-200">
+              <p className="text-sm font-semibold text-zinc-200">
                 Film &ldquo;{trimmed}&rdquo; tidak ditemukan
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-500">
                 Coba gunakan judul asli film dalam Bahasa Inggris atau ejaan lain.
               </p>
             </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {results.map((movie) => (
                 <button
                   key={movie.tmdb_id}
                   type="button"
                   onClick={() => handlePickMovie(movie.tmdb_id)}
-                  className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-blue-600/15 border border-transparent hover:border-blue-500/25 transition"
+                  className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-white/[0.08] transition-colors"
                 >
-                  <div className="w-10 shrink-0">
+                  <div className="w-10 shrink-0 overflow-hidden rounded-md">
                     <MoviePoster
                       posterPath={movie.poster_path}
                       title={movie.title}
                       releaseYear={movie.release_year}
                       size="w185"
                       className="rounded-md"
+                      imgClassName="group-hover:scale-105"
                     />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-slate-100 group-hover:text-[#38bdf8] transition">
+                    <p className="truncate text-sm font-bold text-zinc-100 group-hover:text-blue-400 transition-colors">
                       {movie.title}
                     </p>
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-500">
                       <span>{movie.release_year}</span>
                       <span>·</span>
                       <span>{movie.runtime} mnt</span>
                     </div>
                   </div>
 
-                  <span className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-white/[0.05] border border-white/10 px-2 py-1 text-xs font-bold text-amber-300">
+                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-zinc-900 border border-white/10 px-2.5 py-1 text-xs font-bold text-amber-300">
                     <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                     {Number(movie.vote_average || 0).toFixed(1)}
                   </span>
