@@ -160,7 +160,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
       </div>
 
       {/* BAGIAN ATAS: Label rata kiri sejajar (ukuran heading sama dengan Rekomendasi Film untuk Kamu di desktop) */}
-      <form onSubmit={handleSubmit} className="space-y-7">
+      <form onSubmit={handleSubmit} className="space-y-7 border border-white/10 bg-zinc-950/60 rounded-2xl p-6 sm:p-8">
         {/* Mood Kamu Saat Ini */}
         <div>
           <h2 className="mb-3 text-left text-base sm:text-lg md:text-2xl font-extrabold text-white">
@@ -446,9 +446,12 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                         </span>
                       </div>
 
-                      {/* Tahun · Durasi (rating sudah dipindah ke pojok kanan bawah poster) */}
+                      {/* [Calendar] Tahun · [Clock] Durasi */}
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-400">
-                        <span className="font-medium text-zinc-300">{movie.release_year}</span>
+                        <span className="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+                          <Calendar className="h-3.5 w-3.5 text-blue-400" />
+                          {movie.release_year}
+                        </span>
                         <span className="text-zinc-600">·</span>
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5 text-blue-400" />

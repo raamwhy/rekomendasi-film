@@ -144,7 +144,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                     {movie.title}
                   </h2>
 
-                  {/* Badge Rating, Durasi, Tahun Rilis (border dipertahankan) */}
+                  {/* Badge Rating -> Tahun Rilis -> Durasi */}
                   <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 font-bold text-amber-300">
                       <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
@@ -153,16 +153,16 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                         ({Number(movie.vote_count || 0).toLocaleString('id-ID')} suara)
                       </span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 border border-white/10 px-3 py-1">
-                      <Clock className="h-4 w-4 text-blue-400" />
-                      {movie.runtime} menit
-                    </span>
                     {movie.release_year && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 border border-white/10 px-3 py-1">
                         <Calendar className="h-4 w-4 text-blue-400" />
                         {movie.release_year}
                       </span>
                     )}
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 border border-white/10 px-3 py-1">
+                      <Clock className="h-4 w-4 text-blue-400" />
+                      {movie.runtime} menit
+                    </span>
                   </div>
 
                   {/* Genre Pills (border dipertahankan) */}
