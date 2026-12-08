@@ -246,10 +246,9 @@ export default function ExplorePage({
                   <h3 className="text-xs sm:text-sm font-bold text-zinc-100 group-hover:text-blue-400 transition-colors line-clamp-1">
                     {movie.title}
                   </h3>
-                  <div className="mt-0.5 flex items-center justify-between text-[10px] sm:text-xs text-zinc-500">
-                    <span>{movie.release_year}</span>
-                    <span>{movie.runtime} mnt</span>
-                  </div>
+                  <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500">
+                    {movie.release_year}
+                  </p>
                 </div>
               </button>
             ))}

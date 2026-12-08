@@ -141,11 +141,10 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                 {/* Metadata & Sinopsis */}
                 <div className="md:col-span-8 space-y-4">
                   <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
-                    {movie.title}{' '}
-                    <span className="font-semibold text-zinc-400">({movie.release_year})</span>
+                    {movie.title}
                   </h2>
 
-                  {/* Badge Rating, Durasi, Tanggal Rilis (border dipertahankan) */}
+                  {/* Badge Rating, Durasi, Tahun Rilis (border dipertahankan) */}
                   <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 font-bold text-amber-300">
                       <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
@@ -158,10 +157,10 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                       <Clock className="h-4 w-4 text-blue-400" />
                       {movie.runtime} menit
                     </span>
-                    {movie.release_date && (
+                    {movie.release_year && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 border border-white/10 px-3 py-1">
                         <Calendar className="h-4 w-4 text-blue-400" />
-                        {movie.release_date}
+                        {movie.release_year}
                       </span>
                     )}
                   </div>

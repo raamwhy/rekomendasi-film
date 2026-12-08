@@ -159,13 +159,13 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         </p>
       </div>
 
-      {/* BAGIAN ATAS: Label rata kiri sejajar, tombol pilihan & CTA tetap rata tengah di desktop */}
+      {/* BAGIAN ATAS: Label rata kiri sejajar (ukuran heading sama dengan Rekomendasi Film untuk Kamu di desktop) */}
       <form onSubmit={handleSubmit} className="space-y-7">
         {/* Mood Kamu Saat Ini */}
         <div>
-          <p className="mb-3 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <h2 className="mb-3 text-left text-base sm:text-lg md:text-2xl font-extrabold text-white">
             Mood Kamu Saat Ini
-          </p>
+          </h2>
           <div className="flex flex-wrap gap-2.5 md:justify-center">
             {moods.map((m) => {
               const active = mood === m
@@ -186,9 +186,9 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Tujuan Menonton + Nuansa cerita */}
         <div>
-          <p className="mb-3 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <h2 className="mb-3 text-left text-base sm:text-lg md:text-2xl font-extrabold text-white">
             Tujuan Menonton
-          </p>
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl md:mx-auto">
             {goals.map((g) => {
               const active = goal === g
@@ -227,10 +227,10 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Genre (MULTI-SELECT) */}
         <div>
-          <div className="mb-3 flex flex-wrap items-center justify-start gap-3 text-left">
-            <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <div className="mb-3 flex flex-wrap items-baseline justify-start gap-3 text-left">
+            <h2 className="text-base sm:text-lg md:text-2xl font-extrabold text-white">
               Genre
-            </p>
+            </h2>
             {selectedGenresApi.length > 0 ? (
               <button
                 type="button"
@@ -265,10 +265,10 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Durasi (SINGLE-SELECT) */}
         <div>
-          <div className="mb-3 flex items-center justify-start gap-1.5 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
-            <Clock className="h-4 w-4 text-blue-400" />
+          <h2 className="mb-3 flex items-center justify-start gap-2 text-left text-base sm:text-lg md:text-2xl font-extrabold text-white">
+            <Clock className="h-4 w-4 md:h-5 md:w-5 text-blue-400 shrink-0" />
             <span>Durasi</span>
-          </div>
+          </h2>
           <div className="flex flex-wrap gap-2.5 md:justify-center">
             {durationOptions.map((opt) => {
               const active = duration === opt
@@ -289,10 +289,10 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Era Rilis (SINGLE-SELECT) */}
         <div>
-          <div className="mb-3 flex items-center justify-start gap-1.5 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
-            <Calendar className="h-4 w-4 text-blue-400" />
+          <h2 className="mb-3 flex items-center justify-start gap-2 text-left text-base sm:text-lg md:text-2xl font-extrabold text-white">
+            <Calendar className="h-4 w-4 md:h-5 md:w-5 text-blue-400 shrink-0" />
             <span>Era Rilis</span>
-          </div>
+          </h2>
           <div className="flex flex-wrap gap-2.5 md:justify-center">
             {eraOptions.map((opt) => {
               const active = era === opt
@@ -405,18 +405,23 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                   key={`${movie.tmdb_id}-${idx}`}
                   className="group relative flex flex-col sm:flex-row gap-5 sm:gap-6 items-start"
                 >
-                  {/* Poster + Nomor Peringkat */}
+                  {/* Poster + Nomor Peringkat + Badge Rating di Pojok Kanan Bawah Poster */}
                   <div className="relative w-32 sm:w-36 shrink-0">
                     <button
                       type="button"
                       onClick={() => onOpenDetail(movie.tmdb_id)}
-                      className="block w-full text-left overflow-hidden rounded-xl transition-transform duration-200 hover:scale-[1.04]"
+                      className="relative block w-full text-left overflow-hidden rounded-xl transition-transform duration-200 hover:scale-[1.04]"
                     >
                       <MoviePoster
                         posterPath={movie.poster_path}
                         title={movie.title}
                         releaseYear={movie.release_year}
                       />
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                      <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/80 backdrop-blur-md px-2 py-0.5 text-[11px] font-bold text-amber-300">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {Number(movie.vote_average || 0).toFixed(1)}
+                      </span>
                     </button>
                     <div className="absolute -top-2 -left-2 flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-extrabold text-white ring-2 ring-black">
                       {idx + 1}
@@ -441,13 +446,8 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                         </span>
                       </div>
 
-                      {/* Rating · Tahun · Durasi sejajar sebelum Genre */}
+                      {/* Tahun · Durasi (rating sudah dipindah ke pojok kanan bawah poster) */}
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-400">
-                        <span className="inline-flex items-center gap-1 font-semibold text-amber-300">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                          {Number(movie.vote_average || 0).toFixed(1)}
-                        </span>
-                        <span className="text-zinc-600">·</span>
                         <span className="font-medium text-zinc-300">{movie.release_year}</span>
                         <span className="text-zinc-600">·</span>
                         <span className="inline-flex items-center gap-1">
