@@ -10,7 +10,7 @@ export function getPosterUrl(posterPath, size = 'w500') {
   return `https://image.tmdb.org/t/p/${size}${clean.startsWith('/') ? clean : `/${clean}`}`
 }
 
-// Pemetaan nama genre standar API -> Bahasa Indonesia untuk UI (100% sinkron dengan korpus CSV)
+// Pemetaan nama genre standar Bahasa Inggris -> nama Bahasa Indonesia kolom `genres` CSV (khusus query GET /api/movies)
 export const GENRE_EN_TO_ID = {
   Action: 'Aksi',
   Adventure: 'Petualangan',
@@ -33,40 +33,76 @@ export const GENRE_EN_TO_ID = {
   'TV Movie': 'Film TV',
 }
 
-export function translateGenreToId(genreName) {
+// Pemetaan balik genre Bahasa Indonesia dari korpus CSV -> Bahasa Inggris standar TMDb untuk tampilan UI
+export const GENRE_ID_TO_EN = {
+  aksi: 'Action',
+  petualangan: 'Adventure',
+  animasi: 'Animation',
+  komedi: 'Comedy',
+  kejahatan: 'Crime',
+  dokumenter: 'Documentary',
+  drama: 'Drama',
+  keluarga: 'Family',
+  fantasi: 'Fantasy',
+  sejarah: 'History',
+  kengerian: 'Horror',
+  musik: 'Music',
+  misteri: 'Mystery',
+  percintaan: 'Romance',
+  'cerita fiksi': 'Science Fiction',
+  'cerita seru': 'Thriller',
+  perang: 'War',
+  barat: 'Western',
+  'film tv': 'TV Movie',
+}
+
+export function translateGenreToCsvId(genreName) {
   if (!genreName) return ''
   const trimmed = String(genreName).trim()
   return GENRE_EN_TO_ID[trimmed] || trimmed
 }
 
-export function formatGenresListId(genresStr) {
-  return String(genresStr || '')
-    .split(',')
-    .map((g) => translateGenreToId(g.trim()))
-    .filter(Boolean)
+export function formatGenreToEnglish(genreStr) {
+  if (!genreStr) return ''
+  const raw = String(genreStr).trim()
+  if (!raw) return ''
+  if (raw.includes(',')) {
+    return raw
+      .split(',')
+      .map((part) => formatGenreToEnglish(part))
+      .filter(Boolean)
+      .join(', ')
+  }
+  return GENRE_ID_TO_EN[raw.toLowerCase()] || raw
 }
 
-// 18 genre Bahasa Indonesia persis kolom genres CSV untuk modal Filter Explore
+export function formatGenresListEn(genresStr) {
+  const list = String(genresStr || '')
+    .split(',')
+    .map((g) => formatGenreToEnglish(g.trim()))
+    .filter(Boolean)
+  return [...new Set(list)]
+}
+
+// 16 genre Bahasa Inggris standar TMDb (persis Tabel 3 skripsi, tanpa Barat & Film TV) untuk modal Filter Explore
 export const EXPLORE_GENRES = [
   'Semua Genre',
-  'Aksi',
-  'Animasi',
-  'Barat',
-  'Cerita Fiksi',
-  'Cerita Seru',
-  'Dokumenter',
+  'Action',
+  'Adventure',
+  'Animation',
+  'Comedy',
+  'Crime',
+  'Documentary',
   'Drama',
-  'Fantasi',
-  'Film TV',
-  'Kejahatan',
-  'Keluarga',
-  'Kengerian',
-  'Komedi',
-  'Misteri',
-  'Musik',
-  'Percintaan',
-  'Petualangan',
-  'Sejarah',
+  'Family',
+  'Fantasy',
+  'History',
+  'Horror',
+  'Music',
+  'Mystery',
+  'Romance',
+  'Science Fiction',
+  'Thriller',
 ]
 
 // 28 opsi tahun rilis: Semua Tahun + 2026 turun ke 2000
@@ -254,7 +290,9 @@ export function fetchMovies({
   })
   if (search && search.trim()) params.set('search', search.trim())
   if (sort_by && sort_by !== 'latest') params.set('sort_by', sort_by)
-  if (genre && genre !== 'Semua Genre') params.set('genre', genre)
+  if (genre && genre !== 'Semua Genre') {
+    params.set('genre', translateGenreToCsvId(genre))
+  }
   if (year && year !== 'Semua Tahun') params.set('year', String(year))
   if (duration && duration !== 'Semua Durasi (0–1000 menit)') params.set('duration', duration)
   return apiRequest(`/api/movies?${params.toString()}`)

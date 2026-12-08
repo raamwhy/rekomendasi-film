@@ -12,8 +12,8 @@ import {
 } from 'lucide-react'
 import {
   fetchRecommendations,
-  translateGenreToId,
-  formatGenresListId,
+  formatGenreToEnglish,
+  formatGenresListEn,
   formatDurationLabel,
   formatEraLabel,
 } from '../lib/api'
@@ -100,7 +100,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
             mood: 'Sedih',
             goal: 'Change My Mood',
             duration: 'Semua Durasi (0–1000 menit)',
-            genresId: [],
+            genresEn: [],
             era: 'Semua Tahun (Januari 2000–Oktober 2026)',
             isInitial: true,
           })
@@ -142,7 +142,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         mood,
         goal,
         duration,
-        genresId: selectedGenresApi.map(translateGenreToId),
+        genresEn: selectedGenresApi.map((g) => formatGenreToEnglish(g)),
         era,
         isInitial: false,
       })
@@ -261,7 +261,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
               <div className="flex flex-wrap gap-2 justify-start">
                 {allowedGenresApi.map((apiGenre) => {
-                  const labelId = translateGenreToId(apiGenre)
+                  const labelEn = formatGenreToEnglish(apiGenre)
                   const checked = selectedGenresApi.includes(apiGenre)
                   return (
                     <button
@@ -271,7 +271,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                       onClick={() => toggleGenre(apiGenre)}
                       className={checked ? PILL_ACTIVE : PILL_IDLE}
                     >
-                      {labelId}
+                      {labelEn}
                     </button>
                   )
                 })}
@@ -372,8 +372,8 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
               </span>{' '}
               · Durasi: {formatDurationLabel(lastQueryMeta.duration)} · Era:{' '}
               {formatEraLabel(lastQueryMeta.era)} · Genre:{' '}
-              {lastQueryMeta.genresId.length > 0
-                ? lastQueryMeta.genresId.join(', ')
+              {lastQueryMeta.genresEn.length > 0
+                ? lastQueryMeta.genresEn.join(', ')
                 : 'Semua'}
             </p>
           )}
@@ -416,7 +416,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
           <div className="space-y-9 pt-1">
             {recommendations.map((movie, idx) => {
               const matchPct = Math.round(Number(movie.final_score || 0) * 100)
-              const genreTagsId = formatGenresListId(movie.genres)
+              const genreTagsEn = formatGenresListEn(movie.genres)
 
               return (
                 <article
@@ -478,7 +478,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
                       {/* Genre Chips */}
                       <div className="mt-3 flex flex-wrap gap-1.5">
-                        {genreTagsId.map((g) => (
+                        {genreTagsEn.map((g) => (
                           <span
                             key={g}
                             className="rounded-full bg-zinc-900 border border-white/10 px-2.5 py-0.5 text-xs font-medium text-zinc-300"

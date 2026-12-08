@@ -110,7 +110,7 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
             </div>
           </div>
 
-          {/* 2. Genre (Semua + 18 genre Bahasa Indonesia) */}
+          {/* 2. Genre (Semua + 16 genre Bahasa Inggris standar TMDb) */}
           <div>
             <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
               Genre

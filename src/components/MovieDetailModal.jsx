@@ -8,7 +8,7 @@ import {
   AlertCircle,
   Film,
 } from 'lucide-react'
-import { fetchMovieDetail, getPosterUrl, formatGenresListId } from '../lib/api'
+import { fetchMovieDetail, getPosterUrl, formatGenresListEn } from '../lib/api'
 import MoviePoster from './MoviePoster'
 
 export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDiscussMovie }) {
@@ -57,7 +57,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
   if (!tmdbId) return null
 
   const backdropSrc = movie ? getPosterUrl(movie.poster_path, 'w780') : null
-  const genreTagsId = formatGenresListId(movie?.genres)
+  const genreTagsEn = formatGenresListEn(movie?.genres)
 
   return (
     <div
@@ -167,7 +167,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
 
                   {/* Genre Pills (border dipertahankan) */}
                   <div className="flex flex-wrap gap-2">
-                    {genreTagsId.map((g) => (
+                    {genreTagsEn.map((g) => (
                       <span
                         key={g}
                         className="rounded-full bg-zinc-900 border border-white/10 px-3 py-1 text-xs font-medium text-zinc-200"

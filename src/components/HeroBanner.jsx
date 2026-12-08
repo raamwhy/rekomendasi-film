@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Star, Clock, Calendar, Info, SlidersHorizontal } from 'lucide-react'
-import { getPosterUrl, formatGenresListId } from '../lib/api'
+import { getPosterUrl, formatGenresListEn } from '../lib/api'
 
 export default function HeroBanner({ movies = [], loading = false, onOpenDetail, onGoToMood }) {
   const featured = movies.slice(0, 6)
@@ -43,7 +43,7 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
   if (!current) return null
 
   const posterLarge = getPosterUrl(current.poster_path, 'w780')
-  const genresId = formatGenresListId(current.genres)
+  const genresEn = formatGenresListEn(current.genres)
 
   return (
     <section
@@ -105,9 +105,9 @@ export default function HeroBanner({ movies = [], loading = false, onOpenDetail,
             </span>
           </div>
 
-          {/* Genre Bahasa Indonesia */}
+          {/* Genre Bahasa Inggris Standar TMDb */}
           <div className="flex flex-wrap gap-2">
-            {genresId.map((g) => (
+            {genresEn.map((g) => (
               <span
                 key={g}
                 className="rounded-full bg-white/[0.08] backdrop-blur-sm border border-white/10 px-3 py-1 text-xs font-medium text-zinc-200"
