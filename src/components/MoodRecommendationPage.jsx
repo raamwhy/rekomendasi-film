@@ -163,7 +163,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
       <form onSubmit={handleSubmit} className="space-y-7 border border-white/10 bg-zinc-950/60 rounded-2xl p-6 sm:p-8">
         {/* Mood Kamu Saat Ini */}
         <div>
-          <p className="mb-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+          <p className="mb-3 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
             Mood Kamu Saat Ini
           </p>
           <div className="flex flex-wrap gap-2.5 md:justify-center">
@@ -186,7 +186,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Tujuan Menonton + Nuansa cerita */}
         <div>
-          <p className="mb-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+          <p className="mb-3 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
             Tujuan Menonton
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl md:mx-auto">
@@ -227,7 +227,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Genre (MULTI-SELECT) */}
         <div>
-          <div className="mb-3 flex flex-wrap items-center justify-start gap-3 text-left">
+          <div className="mb-3 flex flex-wrap items-center justify-start md:justify-center gap-3 text-left md:text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
               Genre
             </p>
@@ -265,7 +265,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Durasi (SINGLE-SELECT) */}
         <div>
-          <div className="mb-3 flex items-center justify-start gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+          <div className="mb-3 flex items-center justify-start md:justify-center gap-1.5 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
             <Clock className="h-3.5 w-3.5 text-blue-400 shrink-0" />
             <span>Durasi</span>
           </div>
@@ -289,7 +289,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Era Rilis (SINGLE-SELECT) */}
         <div>
-          <div className="mb-3 flex items-center justify-start gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
+          <div className="mb-3 flex items-center justify-start md:justify-center gap-1.5 text-left md:text-center text-xs font-semibold uppercase tracking-wider text-zinc-300">
             <Calendar className="h-3.5 w-3.5 text-blue-400 shrink-0" />
             <span>Era Rilis</span>
           </div>
