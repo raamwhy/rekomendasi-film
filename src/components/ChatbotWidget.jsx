@@ -7,8 +7,6 @@ import {
   Film,
   Bot,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react'
 import { sendChatMessage, resetChatSession } from '../lib/api'
 
@@ -87,7 +85,6 @@ export default function ChatbotWidget({
   const [resetting, setResetting] = useState(false)
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
-  const suggestionsRef = useRef(null)
 
   const allSuggestions = useMemo(() => {
     if (!activeMovieDisplay) return []
@@ -205,14 +202,6 @@ export default function ChatbotWidget({
     setDismissedSuggestions((prev) => (prev.includes(key) ? prev : [...prev, key]))
   }
 
-  const scrollSuggestions = (dir) => {
-    if (!suggestionsRef.current) return
-    suggestionsRef.current.scrollBy({
-      left: dir === 'left' ? -180 : 180,
-      behavior: 'smooth',
-    })
-  }
-
   // Sembunyikan tombol floating bila sedang ada modal terbuka dan jendela chat tertutup
   if (!isOpen && hideFloatingButton) return null
 
@@ -278,7 +267,7 @@ export default function ChatbotWidget({
           <div className="relative flex-1 min-h-0 bg-black flex flex-col">
             <div
               className={`flex-1 overflow-y-auto px-4 pt-4 space-y-3.5 bg-black ${
-                showSuggestions ? 'pb-24 md:pb-28' : 'pb-4'
+                showSuggestions ? 'pb-16' : 'pb-4'
               }`}
             >
               {messages.map((m) => {
@@ -327,19 +316,16 @@ export default function ChatbotWidget({
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Barisan Saran Pertanyaan Cepat: kontainer transparan di atas area chat + tombol x per pill + panah < > desktop */}
+            {/* Barisan Saran Pertanyaan Cepat: kontainer luar transparan, pill abu-abu gelap ala Filter Explore + horizontal scrollbar tipis */}
             {showSuggestions && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-transparent px-3 pb-2 pt-1">
-                <div
-                  ref={suggestionsRef}
-                  className="pointer-events-auto flex items-center gap-2.5 overflow-x-auto no-scrollbar pt-2 pb-1 px-1"
-                >
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-transparent px-3 pb-1.5 pt-1">
+                <div className="pointer-events-auto flex items-center gap-2.5 overflow-x-auto thin-x-scrollbar pt-2 pb-2 px-1">
                   {visibleSuggestions.map((item) => (
                     <div key={item.key} className="relative shrink-0">
                       <button
                         type="button"
                         onClick={() => handleSendText(item.text)}
-                        className="rounded-full bg-transparent backdrop-blur-[2px] hover:bg-blue-600/20 border border-zinc-500/80 hover:border-blue-400 px-3.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:text-white transition-colors"
+                        className="rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/15 px-3.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:text-white transition-colors"
                       >
                         {item.text}
                       </button>
@@ -347,32 +333,12 @@ export default function ChatbotWidget({
                         type="button"
                         onClick={(e) => handleDismissSuggestion(e, item.key)}
                         aria-label={`Tutup saran ${item.text}`}
-                        className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-500/80 text-zinc-200 hover:text-white transition"
+                        className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700 border border-white/20 text-zinc-200 hover:text-white transition"
                       >
                         <X className="h-2.5 w-2.5" />
                       </button>
                     </div>
                   ))}
-                </div>
-
-                {/* Tombol Panah Geser Kiri/Kanan Khusus Desktop (di bawah barisan saran, sebelum kotak input) */}
-                <div className="pointer-events-auto hidden md:flex items-center justify-end gap-1.5 px-1 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => scrollSuggestions('left')}
-                    aria-label="Geser saran ke kiri"
-                    className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/15 text-zinc-300 hover:text-white transition"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollSuggestions('right')}
-                    aria-label="Geser saran ke kanan"
-                    className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/15 text-zinc-300 hover:text-white transition"
-                  >
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
                 </div>
               </div>
             )}

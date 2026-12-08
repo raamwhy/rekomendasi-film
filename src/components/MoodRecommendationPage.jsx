@@ -149,8 +149,8 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-8 pt-24 sm:pt-28 pb-16 bg-black">
-      {/* Header Halaman (rata tengah di desktop, rata kiri di mobile) */}
-      <div className="mb-8 max-w-2xl md:mx-auto md:text-center">
+      {/* Header Halaman (rata kiri sejajar persis dengan Rekomendasi Film untuk Kamu) */}
+      <div className="mb-8 max-w-2xl text-left">
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
           Temukan Film yang Pas dengan Mood Kamu
         </h1>
@@ -159,11 +159,11 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         </p>
       </div>
 
-      {/* BAGIAN ATAS: Inputan Parameter (rata tengah khusus desktop md:, rata kiri di mobile) */}
-      <form onSubmit={handleSubmit} className="space-y-7 md:text-center">
+      {/* BAGIAN ATAS: Label rata kiri sejajar, tombol pilihan & CTA tetap rata tengah di desktop */}
+      <form onSubmit={handleSubmit} className="space-y-7">
         {/* Mood Kamu Saat Ini */}
         <div>
-          <p className="mb-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <p className="mb-3 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
             Mood Kamu Saat Ini
           </p>
           <div className="flex flex-wrap gap-2.5 md:justify-center">
@@ -186,7 +186,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Tujuan Menonton + Nuansa cerita */}
         <div>
-          <p className="mb-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <p className="mb-3 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
             Tujuan Menonton
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl md:mx-auto">
@@ -219,7 +219,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
           </div>
 
           {scenarioInfo.focus && (
-            <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-zinc-400 md:max-w-2xl md:mx-auto">
+            <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-zinc-400 md:text-center md:max-w-2xl md:mx-auto">
               <span className="font-semibold text-blue-400">Nuansa cerita:</span> {scenarioInfo.focus}
             </p>
           )}
@@ -227,7 +227,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Genre (MULTI-SELECT) */}
         <div>
-          <div className="mb-3 flex flex-wrap items-center gap-3 md:justify-center">
+          <div className="mb-3 flex flex-wrap items-center justify-start gap-3 text-left">
             <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
               Genre
             </p>
@@ -263,9 +263,9 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
           </div>
         </div>
 
-        {/* Durasi (SINGLE-SELECT dengan label baru) */}
+        {/* Durasi (SINGLE-SELECT) */}
         <div>
-          <div className="mb-3 flex items-center gap-1.5 md:justify-center text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <div className="mb-3 flex items-center justify-start gap-1.5 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
             <Clock className="h-4 w-4 text-blue-400" />
             <span>Durasi</span>
           </div>
@@ -287,9 +287,9 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
           </div>
         </div>
 
-        {/* Era Rilis (SINGLE-SELECT dengan label baru) */}
+        {/* Era Rilis (SINGLE-SELECT) */}
         <div>
-          <div className="mb-3 flex items-center gap-1.5 md:justify-center text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <div className="mb-3 flex items-center justify-start gap-1.5 text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
             <Calendar className="h-4 w-4 text-blue-400" />
             <span>Era Rilis</span>
           </div>
