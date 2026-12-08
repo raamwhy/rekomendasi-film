@@ -19,9 +19,9 @@ export default function MovieRow({
   }
 
   return (
-    <section className="mx-auto w-[94%] max-w-7xl px-2 sm:px-6 py-6">
+    <section className="mx-auto w-[94%] max-w-7xl px-2 sm:px-6 py-5">
       {/* Header Baris */}
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           {Icon && (
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-white/10 text-blue-400">
@@ -45,9 +45,9 @@ export default function MovieRow({
         )}
       </div>
 
-      {/* Konten Scroll Horizontal */}
+      {/* Konten Scroll Horizontal (padding vertikal lega agar kartu zoom utuh tidak terpotong) */}
       {loading ? (
-        <div className="flex gap-4 overflow-hidden">
+        <div className="flex gap-4 overflow-hidden py-3">
           {Array.from({ length: 7 }).map((_, i) => (
             <div key={i} className="w-[148px] sm:w-[176px] shrink-0 space-y-2.5 animate-pulse">
               <div className="aspect-[2/3] w-full rounded-xl bg-zinc-900" />
@@ -62,30 +62,28 @@ export default function MovieRow({
             type="button"
             onClick={() => handleScroll('left')}
             aria-label={`Geser ${title} ke kiri`}
-            className="hidden md:flex absolute -left-3 top-[38%] -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-black/90 border border-white/15 text-white shadow-xl opacity-0 group-hover/row:opacity-100 hover:bg-blue-600 hover:border-blue-500 transition"
+            className="hidden md:flex absolute -left-3 top-[40%] -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-black/90 border border-white/15 text-white shadow-xl opacity-0 group-hover/row:opacity-100 hover:bg-blue-600 hover:border-blue-500 transition"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
           <div
             ref={scrollRef}
-            className="flex gap-3.5 sm:gap-4 overflow-x-auto pb-2 pt-1 no-scrollbar snap-x snap-mandatory"
+            className="flex gap-4 overflow-x-auto py-4 px-1.5 -mx-1.5 no-scrollbar snap-x snap-mandatory"
           >
             {movies.map((movie, idx) => (
               <button
                 key={movie.tmdb_id}
                 type="button"
                 onClick={() => onOpenDetail(movie.tmdb_id)}
-                className="group w-[142px] sm:w-[172px] shrink-0 snap-start text-left focus:outline-none"
+                className="group relative w-[142px] sm:w-[172px] shrink-0 snap-start text-left focus:outline-none transition-transform duration-200 hover:scale-[1.04] hover:z-10"
               >
-                {/* Tanpa border tipis/ring saat hover — hanya zoom halus poster */}
                 <div className="relative overflow-hidden rounded-xl bg-zinc-900">
                   <MoviePoster
                     posterPath={movie.poster_path}
                     title={movie.title}
                     releaseYear={movie.release_year}
                     className="rounded-xl"
-                    imgClassName="group-hover:scale-105"
                   />
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
@@ -100,9 +98,8 @@ export default function MovieRow({
                   </span>
                 </div>
 
-                {/* Zoom halus teks judul + warna biru saat hover */}
                 <div className="mt-2.5 px-0.5">
-                  <h3 className="truncate text-xs sm:text-sm font-bold text-zinc-100 group-hover:text-blue-400 group-hover:scale-[1.03] origin-left transition-all duration-300">
+                  <h3 className="truncate text-xs sm:text-sm font-bold text-zinc-100 group-hover:text-blue-400 transition-colors">
                     {movie.title}
                   </h3>
                   <p className="mt-0.5 text-[11px] text-zinc-500">{movie.release_year}</p>
@@ -115,7 +112,7 @@ export default function MovieRow({
             type="button"
             onClick={() => handleScroll('right')}
             aria-label={`Geser ${title} ke kanan`}
-            className="hidden md:flex absolute -right-3 top-[38%] -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-black/90 border border-white/15 text-white shadow-xl opacity-0 group-hover/row:opacity-100 hover:bg-blue-600 hover:border-blue-500 transition"
+            className="hidden md:flex absolute -right-3 top-[40%] -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-black/90 border border-white/15 text-white shadow-xl opacity-0 group-hover/row:opacity-100 hover:bg-blue-600 hover:border-blue-500 transition"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

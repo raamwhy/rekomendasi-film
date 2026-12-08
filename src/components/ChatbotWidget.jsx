@@ -177,50 +177,50 @@ export default function ChatbotWidget({
 
   return (
     <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end">
-      {/* Jendela Chatbot Terbuka (Hitam Netral + Abu + Biru Elektrik) */}
-      {isOpen && (
-        <div className="mb-3 flex flex-col w-[calc(100vw-2rem)] sm:w-[400px] h-[min(70vh,540px)] md:h-[min(76vh,570px)] overflow-hidden rounded-3xl bg-[#0c0c0e]/95 backdrop-blur-xl border border-white/15 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.98)]">
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2 bg-[#121215] border-b border-white/10 px-4 py-3.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white">
-                <Bot className="h-5 w-5" />
+      {/* Jendela Chatbot Terbuka (tanpa tombol Tutup melayang di bawah) */}
+      {isOpen ? (
+        <div className="flex flex-col w-[calc(100vw-2rem)] sm:w-[400px] h-[min(74vh,560px)] md:h-[min(80vh,590px)] overflow-hidden rounded-3xl bg-black/95 backdrop-blur-xl border border-white/15 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.98)]">
+          {/* Header & Bar Film Dibahas menyatu dalam 1 warna abu gelap tanpa garis pemisah */}
+          <div className="bg-[#141416] px-4 pt-3.5 pb-3 space-y-2.5 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white">
+                  <Bot className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-extrabold text-white">
+                    MoviMood Buddy
+                  </h3>
+                  <p className="truncate text-[11px] font-medium text-blue-400">
+                    Asisten Diskusi Film
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h3 className="truncate text-sm font-extrabold text-white">
-                  MoviMood Buddy
-                </h3>
-                <p className="truncate text-[11px] font-medium text-blue-400">
-                  Asisten Diskusi Film
-                </p>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  disabled={resetting || sending}
+                  title="Reset Chat"
+                  className="inline-flex items-center gap-1 rounded-full bg-zinc-900 hover:bg-red-500/20 border border-white/10 hover:border-red-400/40 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:text-red-200 transition disabled:opacity-50"
+                >
+                  <RotateCcw className={`h-3 w-3 ${resetting ? 'animate-spin' : ''}`} />
+                  Reset Chat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenChange(false)}
+                  aria-label="Tutup MoviMood Buddy"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 hover:text-white transition"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={handleReset}
-                disabled={resetting || sending}
-                title="Reset Chat"
-                className="inline-flex items-center gap-1 rounded-full bg-zinc-900 hover:bg-red-500/20 border border-white/10 hover:border-red-400/40 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:text-red-200 transition disabled:opacity-50"
-              >
-                <RotateCcw className={`h-3 w-3 ${resetting ? 'animate-spin' : ''}`} />
-                Reset Chat
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                aria-label="Tutup MoviMood Buddy"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 hover:text-white transition"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Bar Penanda Film yang Sedang Dibahas */}
-          <div className="flex items-center justify-between gap-2 bg-black border-b border-white/10 px-4 py-2 text-[11px]">
-            <div className="flex items-center gap-1.5 min-w-0">
+            {/* Penanda Film Dibahas menyatu langsung tanpa garis pemisah */}
+            <div className="flex items-center gap-1.5 text-[11px] min-w-0">
               <Film className={`h-3.5 w-3.5 shrink-0 ${activeMovieDisplay ? 'text-blue-400' : 'text-zinc-500'}`} />
               <span className="text-zinc-400 shrink-0">Film dibahas:</span>
               <span
@@ -234,7 +234,7 @@ export default function ChatbotWidget({
           </div>
 
           {/* Area Percakapan */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-black/50">
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-black">
             {messages.map((m) => {
               const isUser = m.role === 'user'
               return (
@@ -251,13 +251,13 @@ export default function ChatbotWidget({
                   >
                     <div>{renderFormattedText(m.text)}</div>
 
+                    {/* Footer: Hanya nama model AI penjawab (tanpa teks Sumber: Plot Wikipedia) */}
                     {!isUser && m.source && (
-                      <div className="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-zinc-400">
+                      <div className="mt-2 pt-2 border-t border-white/10 flex items-center text-[10px] text-zinc-400">
                         <span className="inline-flex items-center gap-1 font-medium text-blue-400">
                           <CheckCircle2 className="h-3 w-3 shrink-0" />
                           {m.source}
                         </span>
-                        <span className="text-zinc-500">Sumber: Plot Wikipedia</span>
                       </div>
                     )}
                   </div>
@@ -282,9 +282,9 @@ export default function ChatbotWidget({
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Tombol Saran Cepat saat Film Terpilih */}
+          {/* Barisan Saran Pertanyaan Cepat: kontainer transparan menyatu dengan chat, border pill tetap dipertahankan */}
           {activeMovieDisplay && !sending && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-white/10 bg-[#0e0e10] px-3 py-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-transparent px-4 py-2">
               {[
                 'Ceritain awal filmnya dong',
                 'Jelasin endingnya gimana',
@@ -294,7 +294,7 @@ export default function ChatbotWidget({
                   key={chip}
                   type="button"
                   onClick={() => handleSendText(chip)}
-                  className="shrink-0 rounded-full bg-zinc-900 hover:bg-blue-600 border border-white/10 hover:border-blue-600 px-3 py-1 text-[11px] text-zinc-300 hover:text-white transition"
+                  className="shrink-0 rounded-full bg-transparent hover:bg-blue-600 border border-white/15 hover:border-blue-600 px-3 py-1 text-[11px] text-zinc-300 hover:text-white transition-colors"
                 >
                   {chip}
                 </button>
@@ -305,7 +305,7 @@ export default function ChatbotWidget({
           {/* Input Pesan */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-white/10 bg-[#111113] px-3 py-3"
+            className="flex items-center gap-2 bg-[#141416] px-3 py-3 shrink-0"
           >
             <input
               ref={inputRef}
@@ -326,29 +326,18 @@ export default function ChatbotWidget({
             </button>
           </form>
         </div>
+      ) : (
+        /* Saat chat tertutup: tombol ikon chat bulat saja (tanpa teks) */
+        <button
+          type="button"
+          onClick={() => onOpenChange(true)}
+          aria-label="Buka MoviMood Buddy"
+          title="MoviMood Buddy"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 hover:bg-blue-500 border border-blue-400/40 text-white btn-electric-glow transition active:scale-95"
+        >
+          <MessageCircle className="h-6 w-6" />
+        </button>
       )}
-
-      {/* Tombol Floating Pojok Kanan Bawah */}
-      <button
-        type="button"
-        onClick={() => onOpenChange(!isOpen)}
-        aria-label={isOpen ? 'Tutup MoviMood Buddy' : 'Buka MoviMood Buddy'}
-        className={`group flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 border border-blue-400/40 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-white transition active:scale-95 ${
-          isOpen ? 'shadow-electric-sm' : 'btn-electric-glow'
-        }`}
-      >
-        {isOpen ? (
-          <>
-            <X className="h-4 w-4" />
-            <span>Tutup</span>
-          </>
-        ) : (
-          <>
-            <MessageCircle className="h-4 w-4" />
-            <span>MoviMood Buddy</span>
-          </>
-        )}
-      </button>
     </div>
   )
 }

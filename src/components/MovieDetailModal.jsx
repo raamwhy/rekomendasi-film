@@ -5,7 +5,6 @@ import {
   Clock,
   Calendar,
   MessageCircle,
-  ArrowLeft,
   AlertCircle,
   Film,
 } from 'lucide-react'
@@ -68,22 +67,14 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
       aria-label="Detail Film"
       onClick={onClose}
     >
+      {/* Full hitam pekat (bg-black) tanpa garis horizontal pemisah */}
       <div
         ref={scrollContainerRef}
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-[#0b0b0d] border border-white/10 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.98)]"
+        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-black border border-white/10 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.98)]"
       >
-        {/* Top Bar Sticky */}
-        <div className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0b0b0d]/95 backdrop-blur-xl px-5 sm:px-7 py-3.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 px-4 py-2 text-xs font-semibold text-zinc-200 transition"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Kembali
-          </button>
-
+        {/* Top Bar Sticky: Hanya 1 tombol X di pojok kanan atas, tanpa garis pemisah */}
+        <div className="sticky top-0 z-30 flex items-center justify-end bg-black/80 backdrop-blur-md px-5 sm:px-7 pt-4 pb-2">
           <button
             type="button"
             onClick={onClose}
@@ -95,17 +86,17 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
         </div>
 
         {loading ? (
-          <div className="p-6 sm:p-8 space-y-8 animate-pulse">
+          <div className="px-6 sm:px-8 pb-8 pt-2 space-y-8 animate-pulse">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
               <div className="md:col-span-4 aspect-[2/3] rounded-2xl bg-zinc-900" />
               <div className="md:col-span-8 space-y-4">
                 <div className="h-9 w-3/4 rounded-xl bg-zinc-900" />
                 <div className="h-5 w-1/2 rounded-lg bg-zinc-900/80" />
                 <div className="h-28 w-full rounded-xl bg-zinc-900/70" />
-                <div className="h-11 w-64 rounded-full bg-blue-600/30" />
+                <div className="h-11 w-56 rounded-full bg-blue-600/30" />
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
               {[1, 2, 3, 4, 5].map((i) => (
                 <div key={i} className="aspect-[2/3] rounded-xl bg-zinc-900" />
               ))}
@@ -124,9 +115,9 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
             </button>
           </div>
         ) : movie ? (
-          <div>
+          <div className="bg-black">
             {/* Detail Utama Film */}
-            <div className="relative overflow-hidden p-6 sm:p-8">
+            <div className="relative overflow-hidden px-6 sm:px-8 pt-2 pb-8">
               {backdropSrc && (
                 <img
                   src={backdropSrc}
@@ -135,7 +126,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15 blur-2xl scale-110"
                 />
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/85 to-[#0b0b0d]/60" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/85 to-black/60" />
 
               <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
                 {/* Poster Potret Tajam */}
@@ -156,6 +147,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                     <span className="font-semibold text-zinc-400">({movie.release_year})</span>
                   </h2>
 
+                  {/* Badge Rating, Durasi, Tanggal Rilis (border dipertahankan) */}
                   <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 font-bold text-amber-300">
                       <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
@@ -176,6 +168,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                     )}
                   </div>
 
+                  {/* Genre Pills (border dipertahankan) */}
                   <div className="flex flex-wrap gap-2">
                     {genreTagsId.map((g) => (
                       <span
@@ -187,8 +180,8 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                     ))}
                   </div>
 
-                  {/* Sinopsis */}
-                  <div className="rounded-2xl bg-[#141416] border border-white/10 p-4 sm:p-5">
+                  {/* Sinopsis langsung menyatu di latar hitam (tanpa kotak/border pembungkus) */}
+                  <div className="pt-1">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-blue-400 mb-2">
                       Sinopsis
                     </h3>
@@ -197,33 +190,33 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                     </p>
                   </div>
 
-                  {/* Tombol Diskusi Alur di MoviMood Buddy */}
-                  <div className="pt-1">
+                  {/* Tombol Diskusikan Alur Cerita */}
+                  <div className="pt-2">
                     <button
                       type="button"
                       onClick={() => onDiscussMovie(movie.title)}
-                      className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 px-6 py-3 text-sm font-bold text-white shadow-electric transition active:scale-[0.98]"
+                      className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 border border-blue-500 px-6 py-3 text-sm font-bold text-white shadow-electric transition active:scale-[0.98]"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      Diskusikan Alur di MoviMood Buddy
+                      Diskusikan Alur Cerita
                     </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Seksi Film serupa lainnya (tanpa border hover pada kartu) */}
-            <div className="border-t border-white/10 bg-[#09090b] p-6 sm:p-8 space-y-4">
+            {/* Seksi Film Serupa Lainnya (full hitam tanpa garis pemisah, zoom kartu utuh ala IDLIX) */}
+            <div className="bg-black px-6 sm:px-8 pt-2 pb-8 space-y-4">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-white/10 text-blue-400">
                   <Film className="h-4 w-4" />
                 </span>
                 <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                  Film serupa lainnya
+                  Film Serupa Lainnya
                 </h3>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 py-2">
                 {similarMovies.map((sim) => {
                   const simPct = Math.round(Number(sim.similarity_score || 0) * 100)
                   return (
@@ -231,21 +224,20 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
                       key={sim.tmdb_id}
                       type="button"
                       onClick={() => onSelectMovie(sim.tmdb_id)}
-                      className="group flex flex-col text-left focus:outline-none"
+                      className="group relative flex flex-col text-left focus:outline-none transition-transform duration-200 hover:scale-[1.04] hover:z-10"
                     >
                       <div className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
                         <MoviePoster
                           posterPath={sim.poster_path}
                           title={sim.title}
                           releaseYear={sim.release_year}
-                          imgClassName="group-hover:scale-105"
                         />
                         <span className="absolute top-2 left-2 rounded-md bg-blue-600/90 backdrop-blur-md px-2 py-0.5 text-[10px] font-bold text-white">
                           {simPct}% Kemiripan
                         </span>
                       </div>
                       <div className="mt-2.5 px-0.5 flex-1 flex flex-col justify-between gap-1">
-                        <p className="line-clamp-2 text-xs font-bold text-zinc-100 group-hover:text-blue-400 group-hover:scale-[1.03] origin-left transition-all duration-300 leading-snug">
+                        <p className="line-clamp-2 text-xs font-bold text-zinc-100 group-hover:text-blue-400 transition-colors leading-snug">
                           {sim.title}
                         </p>
                         <div className="flex items-center justify-between pt-0.5 text-[10px] text-zinc-500">

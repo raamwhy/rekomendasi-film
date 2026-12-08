@@ -5,6 +5,7 @@ import {
   EXPLORE_GENRES,
   EXPLORE_YEARS,
   DURATION_OPTIONS,
+  formatDurationLabel,
 } from '../lib/api'
 
 export const DEFAULT_EXPLORE_FILTERS = {
@@ -60,12 +61,13 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
       aria-label="Filter"
       onClick={onClose}
     >
+      {/* Modal Full Hitam Pekat (bg-black) tanpa garis horizontal pemisah */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl flex flex-col overflow-hidden rounded-3xl bg-[#0e0e10] border border-white/10 shadow-[0_28px_80px_-14px_rgba(0,0,0,0.98)]"
+        className="w-full max-w-xl flex flex-col overflow-hidden rounded-3xl bg-black border border-white/10 shadow-[0_28px_80px_-14px_rgba(0,0,0,0.98)]"
       >
-        {/* Header Tetap di Atas */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 sm:px-6 py-4 bg-[#111113] shrink-0">
+        {/* Header Tetap di Atas (tanpa border-b) */}
+        <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 bg-black shrink-0">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-900 border border-white/10 text-blue-400">
               <Filter className="h-4 w-4" />
@@ -83,9 +85,9 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
           </button>
         </div>
 
-        {/* Badan Modal: 1 Area Scroll Utuh (Urutan: Urutkan -> Genre -> Durasi -> Tahun Rilis) */}
-        <div className="max-h-[75vh] overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
-          {/* 1. Urutkan Berdasarkan (single-select, pill w-fit, tanpa ceklis) */}
+        {/* Badan Modal: 1 Area Scroll Utuh */}
+        <div className="max-h-[75vh] overflow-y-auto px-5 sm:px-6 py-4 space-y-6 bg-black">
+          {/* 1. Urutkan Berdasarkan (Bawaan, Terbaru, Populer, Rating Tertinggi) */}
           <div>
             <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
               Urutkan Berdasarkan
@@ -108,7 +110,7 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
             </div>
           </div>
 
-          {/* 2. Genre (single-select, pill w-fit, tanpa ceklis) */}
+          {/* 2. Genre (Semua + 18 genre Bahasa Indonesia) */}
           <div>
             <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
               Genre
@@ -116,6 +118,7 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
             <div className="flex flex-wrap gap-2">
               {EXPLORE_GENRES.map((g) => {
                 const active = draft.genre === g
+                const label = g === 'Semua Genre' ? 'Semua' : g
                 return (
                   <button
                     key={g}
@@ -124,14 +127,14 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
                     onClick={() => setDraft((d) => ({ ...d, genre: g }))}
                     className={active ? PILL_ACTIVE : PILL_IDLE}
                   >
-                    {g}
+                    {label}
                   </button>
                 )
               })}
             </div>
           </div>
 
-          {/* 3. Durasi (single-select, pill w-fit, tanpa ceklis) */}
+          {/* 3. Durasi (Semua + 3 rentang durasi) */}
           <div>
             <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
               Durasi
@@ -147,14 +150,14 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
                     onClick={() => setDraft((d) => ({ ...d, duration: opt }))}
                     className={active ? PILL_ACTIVE : PILL_IDLE}
                   >
-                    {opt}
+                    {formatDurationLabel(opt)}
                   </button>
                 )
               })}
             </div>
           </div>
 
-          {/* 4. Tahun Rilis (single-select, menyatu langsung tanpa kotak & tanpa scroll terpisah) */}
+          {/* 4. Tahun Rilis (Semua + 2026 turun ke 2000) */}
           <div>
             <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
               Tahun Rilis
@@ -162,6 +165,7 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
             <div className="flex flex-wrap gap-2">
               {EXPLORE_YEARS.map((y) => {
                 const active = draft.year === y
+                const label = y === 'Semua Tahun' ? 'Semua' : y
                 return (
                   <button
                     key={y}
@@ -170,7 +174,7 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
                     onClick={() => setDraft((d) => ({ ...d, year: y }))}
                     className={active ? PILL_ACTIVE : PILL_IDLE}
                   >
-                    {y}
+                    {label}
                   </button>
                 )
               })}
@@ -178,8 +182,8 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
           </div>
         </div>
 
-        {/* Footer Tetap di Bawah: Reset, Batal, Terapkan */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#09090b] px-5 sm:px-6 py-4 shrink-0">
+        {/* Footer Tetap di Bawah (tanpa border-t) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-black px-5 sm:px-6 pt-3 pb-5 shrink-0">
           <button
             type="button"
             onClick={handleReset}
@@ -200,7 +204,7 @@ export default function ExploreFilterModal({ isOpen, initialFilters, onClose, on
             <button
               type="button"
               onClick={handleApply}
-              className="rounded-full bg-blue-600 hover:bg-blue-500 px-5 py-2 text-xs sm:text-sm font-bold text-white transition active:scale-[0.98]"
+              className="rounded-full bg-blue-600 hover:bg-blue-500 border border-blue-600 px-5 py-2 text-xs sm:text-sm font-bold text-white transition active:scale-[0.98]"
             >
               Terapkan
             </button>

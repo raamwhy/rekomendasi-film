@@ -63,22 +63,24 @@ export default function Navbar({
                 </span>
               </button>
 
-              {/* Desktop Menu: Hover pill abu transparan, aktif pill biru */}
+              {/* Desktop Menu dengan ikon di sebelah kiri teks (menyamai mobile) */}
               <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-1.5">
                 {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon
                   const isActive = activePage === item.id
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => handleNavClick(item.id)}
-                      className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors duration-200 ${
+                      className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors duration-200 ${
                         isActive
                           ? 'bg-blue-600/20 text-blue-400'
                           : 'text-zinc-300 hover:bg-white/15 hover:text-white'
                       }`}
                     >
-                      {item.label}
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
                     </button>
                   )
                 })}

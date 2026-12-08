@@ -123,8 +123,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer Menyatu Mulus dengan Latar Hitam Murni */}
-      <footer className="bg-black border-t border-white/10 py-6">
+      {/* Footer Menyatu Mulus dengan Latar Hitam Murni (tanpa garis pemisah) */}
+      <footer className="bg-black py-7">
         <div className="mx-auto w-[94%] max-w-7xl px-2 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span className="font-brand font-bold text-2xl tracking-tight leading-none text-[#3b82f6]">
             MoviMood

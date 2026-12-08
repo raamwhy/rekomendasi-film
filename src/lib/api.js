@@ -75,7 +75,7 @@ export const EXPLORE_YEARS = [
   ...Array.from({ length: 27 }, (_, i) => String(2026 - i)),
 ]
 
-// 4 opsi durasi persis Tabel 4
+// 4 opsi durasi persis Tabel 4 (value standar API + label singkat UI)
 export const DURATION_OPTIONS = [
   'Semua Durasi (0–1000 menit)',
   'Singkat (< 90 menit)',
@@ -83,9 +83,33 @@ export const DURATION_OPTIONS = [
   'Panjang (> 120 menit)',
 ]
 
-// 4 opsi pengurutan Explore
+export const DURATION_DISPLAY_MAP = {
+  'Semua Durasi (0–1000 menit)': 'Semua',
+  'Singkat (< 90 menit)': 'Singkat (< 90 menit)',
+  'Standar (90–120 menit)': 'Standar (90–120 menit)',
+  'Panjang (> 120 menit)': 'Panjang (> 120 menit)',
+}
+
+export function formatDurationLabel(apiValue) {
+  return DURATION_DISPLAY_MAP[apiValue] || apiValue
+}
+
+// 5 opsi era rilis persis Tabel 4 (value standar API + label singkat UI)
+export const ERA_DISPLAY_MAP = {
+  'Semua Tahun (Januari 2000–Oktober 2026)': 'Semua',
+  'Terbaru (Januari 2020–Oktober 2026)': 'Terbaru (2020–2026)',
+  'Satu Dekade (Januari 2016–Oktober 2026)': '1 Dekade (2016–2026)',
+  'Era 2010-an (2010–2019)': 'Era 2010 (2010–2019)',
+  'Klasik 2000-an (2000–2010)': 'Klasik 2000 (2000–2010)',
+}
+
+export function formatEraLabel(apiValue) {
+  return ERA_DISPLAY_MAP[apiValue] || apiValue
+}
+
+// 4 opsi pengurutan Explore (value API "latest" ditampilkan sebagai "Bawaan")
 export const EXPLORE_SORT_OPTIONS = [
-  { value: 'latest', label: 'Latest', desc: 'Urutan katalog standar' },
+  { value: 'latest', label: 'Bawaan', desc: 'Urutan katalog standar' },
   { value: 'newest', label: 'Terbaru', desc: 'Tanggal rilis paling baru' },
   { value: 'popular', label: 'Populer', desc: 'Jumlah suara terbanyak' },
   { value: 'top_rated', label: 'Rating Tertinggi', desc: 'Penilaian tertinggi' },
