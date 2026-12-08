@@ -26,10 +26,12 @@ export default function App() {
   const [metadata, setMetadata] = useState(FALLBACK_METADATA)
   const [exploreSort, setExploreSort] = useState('latest')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [exploreFilterOpen, setExploreFilterOpen] = useState(false)
   const [selectedMovieId, setSelectedMovieId] = useState(null)
 
   const [chatOpen, setChatOpen] = useState(false)
   const [pendingMovieToDiscuss, setPendingMovieToDiscuss] = useState(null)
+  const hasOpenModal = Boolean(selectedMovieId) || searchOpen || exploreFilterOpen
 
   useEffect(() => {
     let active = true
@@ -119,6 +121,7 @@ export default function App() {
           <ExplorePage
             initialSort={exploreSort}
             onOpenDetail={handleOpenDetail}
+            onFilterModalChange={setExploreFilterOpen}
           />
         )}
       </main>
@@ -148,12 +151,13 @@ export default function App() {
         onDiscussMovie={handleDiscussFromDetail}
       />
 
-      {/* Floating Chatbot MoviMood Buddy */}
+      {/* Floating Chatbot MoviMood Buddy (tombol disembunyikan saat modal terbuka) */}
       <ChatbotWidget
         isOpen={chatOpen}
         onOpenChange={setChatOpen}
         pendingMovieToDiscuss={pendingMovieToDiscuss}
         onClearPendingMovie={handleClearPendingMovie}
+        hideFloatingButton={hasOpenModal}
       />
     </div>
   )

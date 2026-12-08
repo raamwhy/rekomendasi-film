@@ -9,6 +9,7 @@ const BATCH_SIZE = 24
 export default function ExplorePage({
   initialSort = 'latest',
   onOpenDetail,
+  onFilterModalChange,
 }) {
   const [filters, setFilters] = useState({
     ...DEFAULT_EXPLORE_FILTERS,
@@ -20,6 +21,13 @@ export default function ExplorePage({
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState(null)
+
+  useEffect(() => {
+    onFilterModalChange?.(filterModalOpen)
+    return () => {
+      onFilterModalChange?.(false)
+    }
+  }, [filterModalOpen, onFilterModalChange])
 
   useEffect(() => {
     setFilters((prev) => ({

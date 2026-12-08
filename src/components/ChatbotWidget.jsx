@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import {
   MessageCircle,
   X,
@@ -7,6 +7,8 @@ import {
   Film,
   Bot,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 import { sendChatMessage, resetChatSession } from '../lib/api'
 
@@ -73,16 +75,38 @@ export default function ChatbotWidget({
   onOpenChange,
   pendingMovieToDiscuss,
   onClearPendingMovie,
+  hideFloatingButton = false,
 }) {
   const [sessionId] = useState(() => generateSessionId())
   const [messages, setMessages] = useState([INITIAL_BOT_MESSAGE])
   const [activeMovieInternal, setActiveMovieInternal] = useState(null)
   const [activeMovieDisplay, setActiveMovieDisplay] = useState(null)
+  const [dismissedSuggestions, setDismissedSuggestions] = useState([])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [resetting, setResetting] = useState(false)
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
+  const suggestionsRef = useRef(null)
+
+  const allSuggestions = useMemo(() => {
+    if (!activeMovieDisplay) return []
+    return [
+      { key: 'opening', text: 'Ceritain awal filmnya dong' },
+      { key: 'ending', text: 'Jelasin endingnya gimana' },
+      { key: 'synopsis', text: `Sinopsis ${activeMovieDisplay}` },
+    ]
+  }, [activeMovieDisplay])
+
+  const visibleSuggestions = useMemo(
+    () => allSuggestions.filter((item) => !dismissedSuggestions.includes(item.key)),
+    [allSuggestions, dismissedSuggestions]
+  )
+
+  // Reset saran yang ditutup saat berganti film aktif
+  useEffect(() => {
+    setDismissedSuggestions([])
+  }, [activeMovieDisplay])
 
   useEffect(() => {
     if (isOpen && messagesEndRef.current) {
@@ -163,6 +187,7 @@ export default function ChatbotWidget({
     } finally {
       setActiveMovieInternal(null)
       setActiveMovieDisplay(null)
+      setDismissedSuggestions([])
       setMessages([
         {
           id: `rst-${Date.now()}`,
@@ -175,9 +200,26 @@ export default function ChatbotWidget({
     }
   }
 
+  const handleDismissSuggestion = (e, key) => {
+    e.stopPropagation()
+    setDismissedSuggestions((prev) => (prev.includes(key) ? prev : [...prev, key]))
+  }
+
+  const scrollSuggestions = (dir) => {
+    if (!suggestionsRef.current) return
+    suggestionsRef.current.scrollBy({
+      left: dir === 'left' ? -180 : 180,
+      behavior: 'smooth',
+    })
+  }
+
+  // Sembunyikan tombol floating bila sedang ada modal terbuka dan jendela chat tertutup
+  if (!isOpen && hideFloatingButton) return null
+
+  const showSuggestions = Boolean(activeMovieDisplay && !sending && visibleSuggestions.length > 0)
+
   return (
     <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end">
-      {/* Jendela Chatbot Terbuka (tanpa tombol Tutup melayang di bawah) */}
       {isOpen ? (
         <div className="flex flex-col w-[calc(100vw-2rem)] sm:w-[400px] h-[min(74vh,560px)] md:h-[min(80vh,590px)] overflow-hidden rounded-3xl bg-black/95 backdrop-blur-xl border border-white/15 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.98)]">
           {/* Header & Bar Film Dibahas menyatu dalam 1 warna abu gelap tanpa garis pemisah */}
@@ -219,7 +261,6 @@ export default function ChatbotWidget({
               </div>
             </div>
 
-            {/* Penanda Film Dibahas menyatu langsung tanpa garis pemisah */}
             <div className="flex items-center gap-1.5 text-[11px] min-w-0">
               <Film className={`h-3.5 w-3.5 shrink-0 ${activeMovieDisplay ? 'text-blue-400' : 'text-zinc-500'}`} />
               <span className="text-zinc-400 shrink-0">Film dibahas:</span>
@@ -233,74 +274,109 @@ export default function ChatbotWidget({
             </div>
           </div>
 
-          {/* Area Percakapan */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-black">
-            {messages.map((m) => {
-              const isUser = m.role === 'user'
-              return (
-                <div
-                  key={m.id}
-                  className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
-                >
+          {/* Area Percakapan + Saran Cepat Transparan Mengambang di Bawah Area Chat */}
+          <div className="relative flex-1 min-h-0 bg-black flex flex-col">
+            <div
+              className={`flex-1 overflow-y-auto px-4 pt-4 space-y-3.5 bg-black ${
+                showSuggestions ? 'pb-24 md:pb-28' : 'pb-4'
+              }`}
+            >
+              {messages.map((m) => {
+                const isUser = m.role === 'user'
+                return (
                   <div
-                    className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
-                      isUser
-                        ? 'bg-blue-600 text-white rounded-br-sm'
-                        : 'bg-[#18181b] text-zinc-100 border border-white/10 rounded-bl-sm'
-                    }`}
+                    key={m.id}
+                    className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
                   >
-                    <div>{renderFormattedText(m.text)}</div>
+                    <div
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                        isUser
+                          ? 'bg-blue-600 text-white rounded-br-sm'
+                          : 'bg-[#18181b] text-zinc-100 border border-white/10 rounded-bl-sm'
+                      }`}
+                    >
+                      <div>{renderFormattedText(m.text)}</div>
 
-                    {/* Footer: Hanya nama model AI penjawab (tanpa teks Sumber: Plot Wikipedia) */}
-                    {!isUser && m.source && (
-                      <div className="mt-2 pt-2 border-t border-white/10 flex items-center text-[10px] text-zinc-400">
-                        <span className="inline-flex items-center gap-1 font-medium text-blue-400">
-                          <CheckCircle2 className="h-3 w-3 shrink-0" />
-                          {m.source}
-                        </span>
-                      </div>
-                    )}
+                      {!isUser && m.source && (
+                        <div className="mt-2 pt-2 border-t border-white/10 flex items-center text-[10px] text-zinc-400">
+                          <span className="inline-flex items-center gap-1 font-medium text-blue-400">
+                            <CheckCircle2 className="h-3 w-3 shrink-0" />
+                            {m.source}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+
+              {sending && (
+                <div className="flex justify-start">
+                  <div className="rounded-2xl rounded-bl-sm bg-[#18181b] border border-white/10 px-4 py-3 flex items-center gap-2 text-xs text-zinc-300">
+                    <span className="flex gap-1">
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.3s]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.15s]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce" />
+                    </span>
+                    <span className="text-[11px] text-zinc-400">
+                      Sedang menyiapkan jawaban...
+                    </span>
                   </div>
                 </div>
-              )
-            })}
+              )}
+              <div ref={messagesEndRef} />
+            </div>
 
-            {sending && (
-              <div className="flex justify-start">
-                <div className="rounded-2xl rounded-bl-sm bg-[#18181b] border border-white/10 px-4 py-3 flex items-center gap-2 text-xs text-zinc-300">
-                  <span className="flex gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.3s]" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.15s]" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce" />
-                  </span>
-                  <span className="text-[11px] text-zinc-400">
-                    Sedang menyiapkan jawaban...
-                  </span>
+            {/* Barisan Saran Pertanyaan Cepat: kontainer transparan di atas area chat + tombol x per pill + panah < > desktop */}
+            {showSuggestions && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-transparent px-3 pb-2 pt-1">
+                <div
+                  ref={suggestionsRef}
+                  className="pointer-events-auto flex items-center gap-2.5 overflow-x-auto no-scrollbar pt-2 pb-1 px-1"
+                >
+                  {visibleSuggestions.map((item) => (
+                    <div key={item.key} className="relative shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleSendText(item.text)}
+                        className="rounded-full bg-transparent backdrop-blur-[2px] hover:bg-blue-600/20 border border-zinc-500/80 hover:border-blue-400 px-3.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:text-white transition-colors"
+                      >
+                        {item.text}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDismissSuggestion(e, item.key)}
+                        aria-label={`Tutup saran ${item.text}`}
+                        className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-500/80 text-zinc-200 hover:text-white transition"
+                      >
+                        <X className="h-2.5 w-2.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tombol Panah Geser Kiri/Kanan Khusus Desktop (di bawah barisan saran, sebelum kotak input) */}
+                <div className="pointer-events-auto hidden md:flex items-center justify-end gap-1.5 px-1 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => scrollSuggestions('left')}
+                    aria-label="Geser saran ke kiri"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/15 text-zinc-300 hover:text-white transition"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollSuggestions('right')}
+                    aria-label="Geser saran ke kanan"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/15 text-zinc-300 hover:text-white transition"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             )}
-            <div ref={messagesEndRef} />
           </div>
-
-          {/* Barisan Saran Pertanyaan Cepat: kontainer transparan menyatu dengan chat, border pill tetap dipertahankan */}
-          {activeMovieDisplay && !sending && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-transparent px-4 py-2">
-              {[
-                'Ceritain awal filmnya dong',
-                'Jelasin endingnya gimana',
-                `Sinopsis ${activeMovieDisplay}`,
-              ].map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => handleSendText(chip)}
-                  className="shrink-0 rounded-full bg-transparent hover:bg-blue-600 border border-white/15 hover:border-blue-600 px-3 py-1 text-[11px] text-zinc-300 hover:text-white transition-colors"
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Input Pesan */}
           <form
@@ -327,7 +403,6 @@ export default function ChatbotWidget({
           </form>
         </div>
       ) : (
-        /* Saat chat tertutup: tombol ikon chat bulat saja (tanpa teks) */
         <button
           type="button"
           onClick={() => onOpenChange(true)}

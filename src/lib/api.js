@@ -198,18 +198,31 @@ export const FALLBACK_METADATA = {
 }
 
 async function apiRequest(path, options = {}) {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-    ...options,
-  })
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '')
-    throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`)
+  const { timeoutMs = 25000, ...fetchOptions } = options
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(fetchOptions.headers || {}),
+      },
+      ...fetchOptions,
+      signal: controller.signal,
+    })
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '')
+      throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`)
+    }
+    return res.json()
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error('Waktu tunggu habis. Silakan coba kirim ulang ya.')
+    }
+    throw err
+  } finally {
+    clearTimeout(timer)
   }
-  return res.json()
 }
 
 export function fetchMetadata() {
@@ -275,6 +288,7 @@ export function fetchRecommendations({
 export function sendChatMessage({ message, session_id, active_movie = null }) {
   return apiRequest('/api/chat', {
     method: 'POST',
+    timeoutMs: 65000,
     body: JSON.stringify({
       message,
       session_id,

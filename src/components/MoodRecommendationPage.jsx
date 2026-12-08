@@ -149,8 +149,8 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-8 pt-24 sm:pt-28 pb-16 bg-black">
-      {/* Header Halaman */}
-      <div className="mb-8 max-w-2xl">
+      {/* Header Halaman (rata tengah di desktop, rata kiri di mobile) */}
+      <div className="mb-8 max-w-2xl md:mx-auto md:text-center">
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
           Temukan Film yang Pas dengan Mood Kamu
         </h1>
@@ -159,14 +159,14 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         </p>
       </div>
 
-      {/* BAGIAN ATAS: Inputan Parameter (1 Kolom Vertikal, Full Hitam tanpa kotak luar) */}
-      <form onSubmit={handleSubmit} className="space-y-7">
-        {/* Mood Anda Saat Ini */}
+      {/* BAGIAN ATAS: Inputan Parameter (rata tengah khusus desktop md:, rata kiri di mobile) */}
+      <form onSubmit={handleSubmit} className="space-y-7 md:text-center">
+        {/* Mood Kamu Saat Ini */}
         <div>
           <p className="mb-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
-            Mood Anda Saat Ini
+            Mood Kamu Saat Ini
           </p>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2.5 md:justify-center">
             {moods.map((m) => {
               const active = mood === m
               return (
@@ -189,7 +189,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
           <p className="mb-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
             Tujuan Menonton
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl md:mx-auto">
             {goals.map((g) => {
               const active = goal === g
               const info = GOAL_META[g] || { title: g, sub: '', icon: Compass }
@@ -200,13 +200,13 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setGoal(g)}
-                  className={`flex flex-col items-start rounded-2xl px-4 py-3.5 text-left border transition-colors ${
+                  className={`flex flex-col items-start md:items-center rounded-2xl px-4 py-3.5 text-left md:text-center border transition-colors ${
                     active
                       ? 'bg-blue-600 border-blue-600 text-white'
                       : 'bg-zinc-900 border-white/10 text-zinc-200 hover:bg-zinc-800'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 md:justify-center">
                     <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-zinc-400'}`} />
                     <span className="text-sm font-bold">{info.title}</span>
                   </div>
@@ -219,7 +219,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
           </div>
 
           {scenarioInfo.focus && (
-            <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-zinc-400">
+            <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-zinc-400 md:max-w-2xl md:mx-auto">
               <span className="font-semibold text-blue-400">Nuansa cerita:</span> {scenarioInfo.focus}
             </p>
           )}
@@ -227,7 +227,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Genre (MULTI-SELECT) */}
         <div>
-          <div className="mb-3 flex flex-wrap items-center gap-3">
+          <div className="mb-3 flex flex-wrap items-center gap-3 md:justify-center">
             <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
               Genre
             </p>
@@ -244,7 +244,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2.5 md:justify-center">
             {allowedGenresApi.map((apiGenre) => {
               const labelId = translateGenreToId(apiGenre)
               const checked = selectedGenresApi.includes(apiGenre)
@@ -265,11 +265,11 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Durasi (SINGLE-SELECT dengan label baru) */}
         <div>
-          <div className="mb-3 flex items-center gap-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <div className="mb-3 flex items-center gap-1.5 md:justify-center text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
             <Clock className="h-4 w-4 text-blue-400" />
             <span>Durasi</span>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2.5 md:justify-center">
             {durationOptions.map((opt) => {
               const active = duration === opt
               return (
@@ -289,11 +289,11 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
 
         {/* Era Rilis (SINGLE-SELECT dengan label baru) */}
         <div>
-          <div className="mb-3 flex items-center gap-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
+          <div className="mb-3 flex items-center gap-1.5 md:justify-center text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-300">
             <Calendar className="h-4 w-4 text-blue-400" />
             <span>Era Rilis</span>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2.5 md:justify-center">
             {eraOptions.map((opt) => {
               const active = era === opt
               return (
@@ -312,7 +312,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
         </div>
 
         {/* Tombol Cari Rekomendasi Film */}
-        <div className="pt-1">
+        <div className="pt-1 md:flex md:justify-center">
           <button
             type="submit"
             disabled={loading}

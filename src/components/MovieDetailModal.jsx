@@ -67,57 +67,55 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
       aria-label="Detail Film"
       onClick={onClose}
     >
-      {/* Full hitam pekat (bg-black) tanpa garis horizontal pemisah */}
+      {/* Full hitam pekat (bg-black) dengan 1 tombol X melayang tanpa bar header sticky */}
       <div
-        ref={scrollContainerRef}
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-black border border-white/10 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.98)]"
+        className="relative max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-3xl bg-black border border-white/10 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.98)]"
       >
-        {/* Top Bar Sticky: Hanya 1 tombol X di pojok kanan atas, tanpa garis pemisah */}
-        <div className="sticky top-0 z-30 flex items-center justify-end bg-black/80 backdrop-blur-md px-5 sm:px-7 pt-4 pb-2">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup detail film"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 hover:text-white transition"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        {/* 1 Tombol Tutup X Melayang di Pojok Kanan Atas (tanpa bar hitam/blur di belakangnya) */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Tutup detail film"
+          className="absolute top-4 right-4 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/15 text-zinc-200 hover:text-white shadow-lg transition"
+        >
+          <X className="h-4 w-4" />
+        </button>
 
-        {loading ? (
-          <div className="px-6 sm:px-8 pb-8 pt-2 space-y-8 animate-pulse">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-              <div className="md:col-span-4 aspect-[2/3] rounded-2xl bg-zinc-900" />
-              <div className="md:col-span-8 space-y-4">
-                <div className="h-9 w-3/4 rounded-xl bg-zinc-900" />
-                <div className="h-5 w-1/2 rounded-lg bg-zinc-900/80" />
-                <div className="h-28 w-full rounded-xl bg-zinc-900/70" />
-                <div className="h-11 w-56 rounded-full bg-blue-600/30" />
+        <div ref={scrollContainerRef} className="max-h-[92vh] overflow-y-auto">
+          {loading ? (
+            <div className="px-6 sm:px-8 pb-8 pt-10 space-y-8 animate-pulse">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div className="md:col-span-4 aspect-[2/3] rounded-2xl bg-zinc-900" />
+                <div className="md:col-span-8 space-y-4">
+                  <div className="h-9 w-3/4 rounded-xl bg-zinc-900" />
+                  <div className="h-5 w-1/2 rounded-lg bg-zinc-900/80" />
+                  <div className="h-28 w-full rounded-xl bg-zinc-900/70" />
+                  <div className="h-11 w-56 rounded-full bg-blue-600/30" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="aspect-[2/3] rounded-xl bg-zinc-900" />
+                ))}
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="aspect-[2/3] rounded-xl bg-zinc-900" />
-              ))}
+          ) : error ? (
+            <div className="p-10 text-center space-y-3">
+              <AlertCircle className="mx-auto h-10 w-10 text-red-400" />
+              <p className="text-sm font-semibold text-red-200">{error}</p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full bg-blue-600 px-5 py-2 text-xs font-bold text-white"
+              >
+                Tutup
+              </button>
             </div>
-          </div>
-        ) : error ? (
-          <div className="p-8 text-center space-y-3">
-            <AlertCircle className="mx-auto h-10 w-10 text-red-400" />
-            <p className="text-sm font-semibold text-red-200">{error}</p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-full bg-blue-600 px-5 py-2 text-xs font-bold text-white"
-            >
-              Tutup
-            </button>
-          </div>
-        ) : movie ? (
-          <div className="bg-black">
-            {/* Detail Utama Film */}
-            <div className="relative overflow-hidden px-6 sm:px-8 pt-2 pb-8">
+          ) : movie ? (
+            <div className="bg-black">
+              {/* Detail Utama Film */}
+              <div className="relative overflow-hidden px-6 sm:px-8 pt-8 sm:pt-10 pb-8">
               {backdropSrc && (
                 <img
                   src={backdropSrc}
@@ -255,6 +253,7 @@ export default function MovieDetailModal({ tmdbId, onClose, onSelectMovie, onDis
             </div>
           </div>
         ) : null}
+        </div>
       </div>
     </div>
   )
