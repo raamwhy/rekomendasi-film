@@ -301,7 +301,7 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
               </div>
             </div>
 
-            {/* Kotak 4 (Kanan Bawah Kanan): Era Rilis (Single-Select, lebar seragam 1 baris + opsi ke-5 di tengah) */}
+            {/* Kotak 4 (Kanan Bawah Kanan): Era Rilis (Baris 1 solo Semua di tengah, Baris 2-3 kiri-kanan) */}
             <div className={BENTO_CARD}>
               <p className="mb-3.5 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Era Rilis
@@ -309,14 +309,14 @@ export default function MoodRecommendationPage({ metadata, onOpenDetail }) {
               <div className="grid grid-cols-2 gap-2.5">
                 {eraOptions.map((opt, idx) => {
                   const active = era === opt
-                  const isLastOdd = idx === eraOptions.length - 1 && eraOptions.length % 2 === 1
+                  const isFirstSolo = idx === 0
                   return (
                     <button
                       key={opt}
                       type="button"
                       aria-pressed={active}
                       onClick={() => setEra(opt)}
-                      className={`${isLastOdd ? 'col-span-2 w-1/2 mx-auto' : 'w-full'} ${
+                      className={`${isFirstSolo ? 'col-span-2 w-1/2 mx-auto' : 'w-full'} ${
                         active ? BENTO_PILL_ACTIVE : BENTO_PILL_IDLE
                       }`}
                     >
