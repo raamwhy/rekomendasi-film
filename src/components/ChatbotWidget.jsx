@@ -89,12 +89,22 @@ export default function ChatbotWidget({
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
 
+  const EMPTY_MOVIE_PROMPT = 'Aku mau bahas film [judul]'
+
   const allSuggestions = useMemo(() => {
-    if (!activeMovieDisplay) return []
+    if (!activeMovieDisplay) {
+      return [
+        {
+          key: 'pick-movie-template',
+          text: EMPTY_MOVIE_PROMPT,
+          mode: 'fill-template',
+        },
+      ]
+    }
     return [
-      { key: 'opening', text: 'Ceritain awal filmnya dong' },
-      { key: 'ending', text: 'Jelasin endingnya gimana' },
-      { key: 'synopsis', text: `Sinopsis ${activeMovieDisplay}` },
+      { key: 'opening', text: 'Ceritain awal filmnya dong', mode: 'send' },
+      { key: 'ending', text: 'Jelasin endingnya gimana', mode: 'send' },
+      { key: 'synopsis', text: `Sinopsis ${activeMovieDisplay}`, mode: 'send' },
     ]
   }, [activeMovieDisplay])
 
@@ -217,6 +227,30 @@ export default function ChatbotWidget({
     }
   }
 
+  const handleSuggestionClick = (item) => {
+    if (item.mode === 'fill-template') {
+      const templateText = item.text
+      const placeholder = '[judul]'
+      const start = templateText.indexOf(placeholder)
+      const end = start >= 0 ? start + placeholder.length : templateText.length
+      setInput(templateText)
+      if (inputRef.current) {
+        inputRef.current.focus()
+      }
+      requestAnimationFrame(() => {
+        const el = inputRef.current
+        if (el) {
+          el.focus()
+          if (start >= 0) {
+            el.setSelectionRange(start, end)
+          }
+        }
+      })
+      return
+    }
+    handleSendText(item.text)
+  }
+
   const handleDismissSuggestion = (e, key) => {
     e.stopPropagation()
     setDismissedSuggestions((prev) => (prev.includes(key) ? prev : [...prev, key]))
@@ -224,7 +258,7 @@ export default function ChatbotWidget({
 
   if (!isOpen && hideFloatingButton) return null
 
-  const showSuggestions = Boolean(activeMovieDisplay && !sending && visibleSuggestions.length > 0)
+  const showSuggestions = Boolean(!sending && visibleSuggestions.length > 0)
 
   // Mode tertutup: tombol ikon chat bulat melayang di pojok kanan bawah
   if (!isOpen) {
@@ -388,12 +422,16 @@ export default function ChatbotWidget({
         {showSuggestions && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-transparent px-3 pb-1.5 pt-1">
             <div className={`${innerContainerClass}`}>
-              <div className="pointer-events-auto flex items-center gap-2.5 overflow-x-auto thin-x-scrollbar pt-2 pb-2 px-1">
+              <div
+                className={`pointer-events-auto flex items-center gap-2.5 pt-2 pb-2 px-1 ${
+                  activeMovieDisplay ? 'overflow-x-auto thin-x-scrollbar' : 'overflow-x-visible'
+                }`}
+              >
                 {visibleSuggestions.map((item) => (
                   <div key={item.key} className="relative shrink-0">
                     <button
                       type="button"
-                      onClick={() => handleSendText(item.text)}
+                      onClick={() => handleSuggestionClick(item)}
                       className="rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/15 px-3.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:text-white transition-colors"
                     >
                       {item.text}
